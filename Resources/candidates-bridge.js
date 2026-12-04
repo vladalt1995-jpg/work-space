@@ -197,9 +197,29 @@ window.workSpaceCandidatesAct = (action, payload = {}) => {
   if (action === "write") { const found = person(); if (found) writeCandidate(found).catch(error => alert(error.message)); return; }
 };
 
+window.workSpaceStripeDesign = window.workSpaceStripeDesign || function () {
+  try {
+    const query = new URLSearchParams(location.search).get("design");
+    if (query === "stripe" || query === "classic") return query === "stripe";
+    const stored = localStorage.getItem("workspace.designSystem");
+    if (stored === "stripe" || stored === "classic") return stored === "stripe";
+    return document.documentElement.dataset.design === "stripe";
+  } catch (error) {
+    return false;
+  }
+};
+if (!window.workSpaceDesignWatch) {
+  window.workSpaceDesignWatch = true;
+  window.addEventListener("workspace-settings", (event) => {
+    const design = event.detail && event.detail.design;
+    if (design !== "classic" && design !== "stripe") return;
+    if (typeof tab === "undefined" || (tab !== "cands" && tab !== "today")) return;
+    if (typeof refresh === "function") refresh();
+  });
+}
 const previousCandidatesScreen = VIEWS.cands;
 VIEWS.cands = () => {
-  if (typeof reactScreen === "function" && reactScreen()) {
+  if (typeof reactScreen === "function" && reactScreen() && window.workSpaceStripeDesign()) {
     const app = $("#app");
     app.dataset.screen = "cands";
     app.innerHTML = '<div id="ws-cands-root"></div>';

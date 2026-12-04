@@ -176,3 +176,77 @@ html[data-design="stripe"][data-scheme="dark"] .ws-ds {
     --ws-motion: 0ms;
   }
 }
+
+/* Warm glass for the candidates and today pilots. Extends --ws-* only inside those roots. */
+html[data-design="stripe"] #ws-cands-root > .ws-ds,
+html[data-design="stripe"] #ws-today-root > .ws-ds {
+  padding: 0;
+  background: transparent;
+  --ws-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ws-numeric: tabular-nums;
+  --ws-radius-lg: 16px;
+  --ws-blur: 15px;
+  --ws-blur-content: 0px;
+  --ws-saturate: 1.1;
+  --ws-highlight: inset 0 1px rgba(255, 255, 255, 0.08);
+  --ws-row: 36px;
+  --ws-chip-h: 22px;
+  --ws-chip-radius: 999px;
+  --ws-focus-width: 2px;
+  --ws-z-sticky: 10;
+  --ws-surface: rgba(41, 40, 39, 0.72);
+  --ws-surface-solid: rgba(52, 49, 47, 0.97);
+  --ws-bg: #48403c;
+  --ws-bg-elevated: rgba(255, 255, 255, 0.05);
+  --ws-bg-subtle: rgba(255, 255, 255, 0.08);
+  --ws-bg-muted: rgba(255, 255, 255, 0.08);
+  --ws-text: #fffaf3;
+  --ws-text-secondary: #e7e0d6;
+  --ws-text-tertiary: #c6bfb5;
+  --ws-border: rgba(255, 255, 255, 0.13);
+  --ws-border-strong: rgba(255, 255, 255, 0.2);
+  --ws-accent: #8cbdfd;
+  --ws-accent-hover: #a7cbff;
+  --ws-accent-subtle: rgba(140, 189, 253, 0.15);
+  --ws-on-accent: #17283f;
+  --ws-success: #b7e7c6;
+  --ws-success-bg: rgba(34, 197, 94, 0.16);
+  --ws-warning: #f3d7a1;
+  --ws-warning-bg: rgba(245, 158, 11, 0.16);
+  --ws-danger: #f5b6b6;
+  --ws-danger-bg: rgba(239, 68, 68, 0.16);
+  --ws-neutral: #c6bfb5;
+  --ws-neutral-bg: rgba(255, 255, 255, 0.08);
+  --ws-shadow: 0 2px 4px rgba(23, 17, 12, 0.18);
+  --ws-focus: #a7cbff;
+}
+
+html[data-design="stripe"][data-scheme="light"] #ws-cands-root > .ws-ds,
+html[data-design="stripe"][data-scheme="light"] #ws-today-root > .ws-ds {
+  --ws-highlight: inset 0 1px #ffffff;
+  --ws-surface: rgba(247, 244, 237, 0.92);
+  --ws-surface-solid: rgba(241, 238, 232, 0.98);
+  --ws-bg: #e4dfd4;
+  --ws-bg-elevated: rgba(255, 255, 255, 0.8);
+  --ws-bg-subtle: rgba(255, 255, 255, 0.6);
+  --ws-bg-muted: rgba(37, 44, 54, 0.06);
+  --ws-text: #252c36;
+  --ws-text-secondary: #48515d;
+  --ws-text-tertiary: #64717e;
+  --ws-border: rgba(86, 93, 107, 0.15);
+  --ws-border-strong: rgba(86, 93, 107, 0.22);
+  --ws-accent: #527eaf;
+  --ws-accent-hover: #3f6894;
+  --ws-accent-subtle: rgba(82, 126, 175, 0.15);
+  --ws-on-accent: #ffffff;
+  --ws-success: #2f6b3a;
+  --ws-success-bg: rgba(34, 197, 94, 0.14);
+  --ws-warning: #8a5a12;
+  --ws-warning-bg: rgba(245, 158, 11, 0.16);
+  --ws-danger: #8f2d2d;
+  --ws-danger-bg: rgba(239, 68, 68, 0.12);
+  --ws-neutral: #64717e;
+  --ws-neutral-bg: rgba(37, 44, 54, 0.06);
+  --ws-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  --ws-focus: #527eaf;
+}

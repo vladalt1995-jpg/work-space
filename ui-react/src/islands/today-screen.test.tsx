@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { act } from "react";
 import { describe, expect, it } from "vitest";
 import { TodayScreen } from "./today-screen";
+import { Island } from "../stripe/gate";
+import { DESIGN_STORAGE_KEY } from "../stripe/theme/types";
 
 describe("today and card", () => {
   it("moves a stage only through the existing action and hides long numbers", async () => {
@@ -51,5 +53,19 @@ describe("today and card", () => {
     await act(async () => { ([...root.querySelectorAll("button")].find((button) => button.textContent === "Борис") as HTMLButtonElement).click(); });
     expect([...root.querySelectorAll("button")].some((button) => button.textContent === "Связались")).toBe(false);
     expect(acts).toEqual([]);
+  });
+
+  it("keeps today classic until the new interface is chosen", async () => {
+    (window as Window & { workSpaceReactCard?: string }).workSpaceReactCard = "";
+    const classic = document.createElement("div");
+    document.body.append(classic);
+    await act(async () => { createRoot(classic).render(<Island classic={null} stripe={<TodayScreen />} />); });
+    expect(classic.textContent).not.toContain("Позвонить и связаться");
+    localStorage.setItem(DESIGN_STORAGE_KEY, "stripe");
+    const stripe = document.createElement("div");
+    document.body.append(stripe);
+    await act(async () => { createRoot(stripe).render(<Island classic={null} stripe={<TodayScreen />} />); });
+    expect(stripe.textContent).toContain("Позвонить и связаться");
+    expect(stripe.textContent).toContain("Кандидаты в работе");
   });
 });

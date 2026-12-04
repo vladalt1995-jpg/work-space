@@ -1,16 +1,16 @@
 #ws-today-root {
   display: grid;
-  gap: var(--ds-space-3, 12px);
-  color: var(--ds-text, var(--tx));
-  font-family: var(--ds-font-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
-  font-size: var(--ds-font-size-md, 13px);
-  line-height: var(--ds-leading, 1.45);
+  gap: var(--ws-space-3, 12px);
+  color: var(--ws-text, var(--tx));
+  font-family: var(--ws-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: var(--ws-text-md, 13px);
+  line-height: var(--ws-leading, 1.45);
 }
 
 #ws-today-root .ds-kpis,
 #ws-today-root .ds-queue {
   display: grid;
-  gap: var(--ds-gap, 8px);
+  gap: var(--ws-space-2, 8px);
 }
 
 #ws-today-root .ds-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -18,22 +18,22 @@
 
 #ws-today-root .ds-kpi,
 #ws-today-root .ds-panel {
-  background: var(--ds-surface, var(--panel));
-  border: 1px solid var(--ds-border-color, var(--line));
-  border-radius: var(--ds-radius-lg, 16px);
-  box-shadow: var(--ds-highlight, none), var(--ds-shadow-soft, none);
+  background: var(--ws-surface, var(--panel));
+  border: 1px solid var(--ws-border, var(--line));
+  border-radius: var(--ws-radius-lg, 16px);
+  box-shadow: var(--ws-highlight, none), var(--ws-shadow, none);
 }
 
 #ws-today-root .ds-kpi {
   display: grid;
   gap: 4px;
   align-content: start;
-  padding: var(--ds-card-padding, 12px);
+  padding: var(--ws-space-3, 12px);
 }
 
 #ws-today-root .ds-kpis .ds-kpi {
-  backdrop-filter: blur(var(--ds-blur, 15px)) saturate(var(--ds-saturate, 1.1));
-  -webkit-backdrop-filter: blur(var(--ds-blur, 15px)) saturate(var(--ds-saturate, 1.1));
+  backdrop-filter: blur(var(--ws-blur, 15px)) saturate(var(--ws-saturate, 1.1));
+  -webkit-backdrop-filter: blur(var(--ws-blur, 15px)) saturate(var(--ws-saturate, 1.1));
 }
 
 #ws-today-root .ds-queue .ds-kpi,
@@ -46,27 +46,27 @@
 }
 
 #ws-today-root .ds-kpi span,
-#ws-today-root .ds-muted { color: var(--ds-text-muted, var(--mu)); font-size: var(--ds-font-size-sm, 12px); }
+#ws-today-root .ds-muted { color: var(--ws-text-tertiary, var(--mu)); font-size: var(--ws-text-xs, 12px); }
 
 #ws-today-root .ds-kpi b,
 #ws-today-root .ds-num {
-  color: var(--ds-text, var(--tx));
-  font-variant-numeric: var(--ds-numeric, tabular-nums);
+  color: var(--ws-text, var(--tx));
+  font-variant-numeric: var(--ws-numeric, tabular-nums);
   font-weight: 550;
 }
 
 #ws-today-root .ds-kpi b {
-  font-size: var(--ds-kpi-value-size, 22px);
+  font-size: var(--ws-text-xl, 22px);
   letter-spacing: -0.4px;
 }
 
-#ws-today-root .ds-kpi b.ds-alert { color: var(--ds-danger, #ef4444); }
+#ws-today-root .ds-kpi b.ds-alert { color: var(--ws-danger, #ef4444); }
 
 #ws-today-root .ds-panel {
   display: grid;
   align-content: start;
-  gap: var(--ds-space-2, 8px);
-  padding: var(--ds-card-padding, 12px);
+  gap: var(--ws-space-2, 8px);
+  padding: var(--ws-space-3, 12px);
 }
 
 #ws-today-root .ds-head,
@@ -75,27 +75,27 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ds-gap, 8px);
+  gap: var(--ws-space-2, 8px);
 }
 
 #ws-today-root .ds-head { justify-content: space-between; }
 #ws-today-root h2 {
   margin: 0;
-  color: var(--ds-text, var(--tx));
-  font-size: var(--ds-font-size-lg, 16px);
+  color: var(--ws-text, var(--tx));
+  font-size: var(--ws-text-lg, 16px);
   font-weight: 600;
 }
 
 #ws-today-root .ds-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ds-gap, 8px);
+  gap: var(--ws-space-2, 8px);
 }
 
 #ws-today-root .ds-row {
-  min-height: var(--ds-table-row-height, 36px);
+  min-height: var(--ws-row, 36px);
   padding: 4px 0;
-  border-top: 1px solid var(--ds-line, var(--line));
+  border-top: 1px solid var(--ws-border, var(--line));
 }
 
 #ws-today-root .ds-who { display: grid; flex: 1; min-width: 140px; }
@@ -104,26 +104,26 @@
 #ws-today-root button,
 #ws-today-root input {
   font: inherit;
-  color: var(--ds-text, var(--tx));
+  color: var(--ws-text, var(--tx));
 }
 
 #ws-today-root button {
-  min-height: var(--ds-control-height, 32px);
+  min-height: var(--ws-control-h, 32px);
   padding: 4px 10px;
-  background: var(--ds-raised, var(--raise));
-  border: 1px solid var(--ds-line-strong, var(--line2));
-  border-radius: var(--ds-radius-sm, 8px);
+  background: var(--ws-bg-elevated, var(--raise));
+  border: 1px solid var(--ws-border-strong, var(--line2));
+  border-radius: var(--ws-radius-sm, 8px);
   cursor: pointer;
 }
 
-#ws-today-root button:hover { background: var(--ds-hover, var(--hover)); }
+#ws-today-root button:hover { background: var(--ws-bg-subtle, var(--hover)); }
 #ws-today-root button.ds-primary {
-  background: var(--ds-accent, var(--ac));
-  color: var(--ds-on-accent, var(--acx));
+  background: var(--ws-accent, var(--ac));
+  color: var(--ws-on-accent, var(--acx));
   border-color: transparent;
 }
 #ws-today-root button.ds-quiet {
-  min-height: var(--ds-chip-height, 22px);
+  min-height: var(--ws-chip-h, 22px);
   padding: 0 8px;
   background: transparent;
   border-color: transparent;
@@ -133,34 +133,34 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: var(--ds-chip-height, 22px);
-  padding: 0 var(--ds-chip-pad-x, 8px);
-  border: 1px solid var(--ds-line, var(--line));
-  border-radius: var(--ds-chip-radius, 999px);
-  background: var(--ds-neutral-bg, transparent);
-  color: var(--ds-text, var(--tx));
-  font-size: var(--ds-chip-font, 11px);
+  min-height: var(--ws-chip-h, 22px);
+  padding: 0 var(--ws-space-2, 8px);
+  border: 1px solid var(--ws-border, var(--line));
+  border-radius: var(--ws-chip-radius, 999px);
+  background: var(--ws-neutral-bg, transparent);
+  color: var(--ws-text, var(--tx));
+  font-size: var(--ws-text-xs, 11px);
 }
 
-#ws-today-root .ds-chip.late { background: var(--ds-danger-bg, transparent); }
-#ws-today-root .ds-chip.today { background: var(--ds-warning-bg, transparent); }
-#ws-today-root .ds-chip.ok { background: var(--ds-success-bg, transparent); }
+#ws-today-root .ds-chip.late { background: var(--ws-danger-bg, transparent); }
+#ws-today-root .ds-chip.today { background: var(--ws-warning-bg, transparent); }
+#ws-today-root .ds-chip.ok { background: var(--ws-success-bg, transparent); }
 #ws-today-root button.ds-chip { cursor: pointer; }
 #ws-today-root .ds-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--ds-accent, var(--ac));
+  background: var(--ws-accent, var(--ac));
 }
 
 #ws-today-root .ds-spark { width: 86px; height: 30px; }
-#ws-today-root .ds-spark path { fill: none; stroke: var(--ds-accent, var(--ac)); stroke-width: 1.6; }
-#ws-today-root .ds-spark circle { fill: var(--ds-accent, var(--ac)); }
+#ws-today-root .ds-spark path { fill: none; stroke: var(--ws-accent, var(--ac)); stroke-width: 1.6; }
+#ws-today-root .ds-spark circle { fill: var(--ws-accent, var(--ac)); }
 
-#ws-today-root input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--ds-accent, var(--ac)); }
+#ws-today-root input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--ws-accent, var(--ac)); }
 
 #ws-today-root :focus-visible {
-  outline: var(--ds-focus-width, 2px) solid var(--ds-focus, #a7cbff);
+  outline: var(--ws-focus-width, 2px) solid var(--ws-focus, #a7cbff);
   outline-offset: 2px;
 }
 

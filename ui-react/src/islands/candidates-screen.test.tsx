@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { act } from "react";
 import { describe, expect, it } from "vitest";
 import { CandidatesScreen, type CandidatesSnapshot } from "./candidates-screen";
+import { Island } from "../stripe/gate";
+import { DESIGN_STORAGE_KEY } from "../stripe/theme/types";
 
 const sample = (): CandidatesSnapshot => ({
   kpis: { open: 1, internships: 0, hired: 0, total: 1 },
@@ -47,5 +49,20 @@ describe("candidates island", () => {
     const open = [...root.querySelectorAll("button")].find((button) => button.textContent === "Анна");
     await act(async () => { open?.click(); });
     expect(calls).toContainEqual({ action: "open", payload: { id: "c1" } });
+  });
+
+  it("keeps the classic candidates screen until the new interface is chosen", async () => {
+    const host = window as Window & { workSpaceCandidatesSnapshot?: () => CandidatesSnapshot };
+    host.workSpaceCandidatesSnapshot = sample;
+    const classic = document.createElement("div");
+    document.body.append(classic);
+    await act(async () => { createRoot(classic).render(<Island classic={null} stripe={<CandidatesScreen />} />); });
+    expect(classic.textContent).not.toContain("Анна");
+    localStorage.setItem(DESIGN_STORAGE_KEY, "stripe");
+    const stripe = document.createElement("div");
+    document.body.append(stripe);
+    await act(async () => { createRoot(stripe).render(<Island classic={null} stripe={<CandidatesScreen />} />); });
+    expect(stripe.textContent).toContain("Анна");
+    expect(stripe.textContent).toContain("В работе");
   });
 });

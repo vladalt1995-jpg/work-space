@@ -93,9 +93,20 @@ window.workSpaceTodayExpand = key => {
   refresh();
 };
 
+window.workSpaceStripeDesign = window.workSpaceStripeDesign || function () {
+  try {
+    const query = new URLSearchParams(location.search).get("design");
+    if (query === "stripe" || query === "classic") return query === "stripe";
+    const stored = localStorage.getItem("workspace.designSystem");
+    if (stored === "stripe" || stored === "classic") return stored === "stripe";
+    return document.documentElement.dataset.design === "stripe";
+  } catch (error) {
+    return false;
+  }
+};
 const previousTodayScreen = VIEWS.today;
 VIEWS.today = () => {
-  if (typeof reactScreen === "function" && reactScreen()) {
+  if (typeof reactScreen === "function" && reactScreen() && window.workSpaceStripeDesign()) {
     const app = $("#app");
     app.dataset.screen = "today";
     app.innerHTML = '<div id="ws-today-root"></div>';

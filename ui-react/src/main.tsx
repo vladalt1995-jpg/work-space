@@ -73,13 +73,13 @@ function paint(): void {
   if (today && !today.dataset.react) {
     today.dataset.react = "1";
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) today.dataset.reduce = "1";
-    show(today, <TodayScreen />);
+    show(today, <Island classic={null} stripe={<TodayScreen />} />);
   }
   const candidates = document.getElementById("ws-cands-root");
   if (candidates && !candidates.dataset.react) {
     candidates.dataset.react = "1";
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) candidates.dataset.reduce = "1";
-    show(candidates, <CandidatesScreen />);
+    show(candidates, <Island classic={null} stripe={<CandidatesScreen />} />);
   }
 }
 
