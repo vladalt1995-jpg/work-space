@@ -103,6 +103,37 @@ html[data-design="stripe"][data-scheme="light"] .side,html[data-design="stripe"]
 html[data-design="stripe"][data-scheme="light"] .brand .logo{background:#f6f9fc;color:#0a2540;border-color:#e3e8ee}
 html[data-design="stripe"][data-scheme="light"] nav button{color:#425466}
 html[data-design="stripe"][data-scheme="light"] nav button.on,html[data-design="stripe"][data-scheme="light"] nav button:hover{background:#eef2f6;border-color:transparent;color:#0a2540;box-shadow:none}
+html[data-design="classic"] body::before,html[data-design="classic"] body::after{display:block}
+html[data-design="stripe"] main{color:#f6f9fc}
+html[data-design="stripe"] .phead h2{color:#f6f9fc}
+html[data-design="stripe"] .phead p{color:#c1c9d2}
+html[data-design="stripe"] .eb,html[data-design="stripe"] .navl,html[data-design="stripe"] .side .mu,html[data-design="stripe"] #st{color:#c1c9d2}
+html[data-design="stripe"] #ksb{background:#1c2e48;color:#f6f9fc;border:1px solid #24344a;border-radius:8px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"] #ksb kbd{color:#c1c9d2;background:#122033;border:1px solid #24344a;border-radius:4px;padding:1px 6px;font-size:11px}
+html[data-design="stripe"] .phead .wk{background:#122033;color:#f6f9fc;border:1px solid #24344a;border-radius:8px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;font-variant-numeric:tabular-nums}
+html[data-design="stripe"] .phead .wk small{color:#c1c9d2}
+html[data-design="stripe"] dialog#kdlg{background:#122033;color:#f6f9fc;border:1px solid #24344a;border-radius:12px;box-shadow:0 24px 48px rgba(0,0,0,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"] dialog#kdlg::backdrop{background:rgba(0,0,0,.55);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"] dialog#kdlg #kq{background:transparent;color:#f6f9fc;border:0;border-bottom:1px solid #24344a;border-radius:0}
+html[data-design="stripe"] dialog#kdlg #kq::placeholder{color:#8b9aab}
+html[data-design="stripe"] dialog#kdlg .kit.on{background:#1c2e48;box-shadow:inset 2px 0 0 #7a73ff}
+html[data-design="stripe"] dialog#kdlg .ktag{color:#c1c9d2;border-color:#24344a;background:#1c2e48}
+html[data-design="stripe"] dialog#kdlg .kft,html[data-design="stripe"] dialog#kdlg .mu{color:#c1c9d2}
+html[data-design="stripe"][data-scheme="light"] main{color:#0a2540}
+html[data-design="stripe"][data-scheme="light"] .phead h2{color:#0a2540}
+html[data-design="stripe"][data-scheme="light"] .phead p{color:#425466}
+html[data-design="stripe"][data-scheme="light"] .eb,html[data-design="stripe"][data-scheme="light"] .navl,html[data-design="stripe"][data-scheme="light"] .side .mu,html[data-design="stripe"][data-scheme="light"] #st{color:#425466}
+html[data-design="stripe"][data-scheme="light"] #ksb{background:#ffffff;color:#0a2540;border-color:#e3e8ee}
+html[data-design="stripe"][data-scheme="light"] #ksb kbd{color:#425466;background:#f6f9fc;border-color:#e3e8ee}
+html[data-design="stripe"][data-scheme="light"] .phead .wk{background:#ffffff;color:#0a2540;border-color:#e3e8ee;box-shadow:0 1px 2px rgba(16,37,64,.05)}
+html[data-design="stripe"][data-scheme="light"] .phead .wk small{color:#425466}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg{background:#ffffff;color:#0a2540;border-color:#e3e8ee;box-shadow:0 24px 48px rgba(16,37,64,.16)}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg::backdrop{background:rgba(10,37,64,.45)}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg #kq{color:#0a2540;border-bottom-color:#e3e8ee}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg #kq::placeholder{color:#697386}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg .kit.on{background:#f0efff;box-shadow:inset 2px 0 0 #635bff}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg .ktag{color:#425466;border-color:#e3e8ee;background:#f6f9fc}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg .kft,html[data-design="stripe"][data-scheme="light"] dialog#kdlg .mu{color:#425466}
 
 /* Candidate, staff and script cards. Classic glass-profile rules above stay as they are. */
 html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg){

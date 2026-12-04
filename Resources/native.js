@@ -198,7 +198,7 @@ window.workSpaceCardSnapshot=id=>{
 window.workSpaceOpenCard=id=>{if(typeof openCard==='function')openCard(id);};
 const originalToday = VIEWS.today;
 VIEWS.today = () => {
-  if(reactScreen()){$('#app').innerHTML='<div id="ws-today-root"></div>';window.workSpacePaint?.();return;}
+  if(reactScreen()&&window.workSpaceStripeDesign?.()){$('#app').innerHTML='<div id="ws-today-root"></div>';window.workSpacePaint?.();return;}
   originalToday(); $('#app').insertAdjacentHTML('afterbegin', tasksBlock()); decorateTodayRows();
 };
 function decorateTodayRows(){

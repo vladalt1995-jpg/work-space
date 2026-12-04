@@ -16,5 +16,15 @@ describe("stripe shell", () => {
     expect(glass).toContain('html[data-design="stripe"][data-scheme="light"] body{background:#f6f9fc}');
     const stripeSide = glass.slice(glass.indexOf('html[data-design="stripe"] .side{'));
     expect(stripeSide.startsWith('html[data-design="stripe"] .side{background:#122033;border:1px solid #24344a;border-radius:8px;box-shadow:none;backdrop-filter:none')).toBe(true);
+    expect(glass).toContain('html[data-design="classic"] body::before,html[data-design="classic"] body::after{display:block}');
+    expect(glass).toContain('html[data-design="stripe"] .phead h2{color:#f6f9fc}');
+    expect(glass).toContain('html[data-design="stripe"][data-scheme="light"] .phead h2{color:#0a2540}');
+    expect(glass).toContain('html[data-design="stripe"][data-scheme="light"] .phead p{color:#425466}');
+    expect(glass).toContain('html[data-design="stripe"] #ksb{background:#1c2e48');
+    expect(glass).toContain('html[data-design="stripe"] .phead .wk{background:#122033');
+    expect(glass).toContain('html[data-design="stripe"] dialog#kdlg{background:#122033');
+    expect(glass).toContain('html[data-design="stripe"] dialog#kdlg::backdrop{background:rgba(0,0,0,.55);backdrop-filter:none');
+    expect(glass).toContain('html[data-design="stripe"][data-scheme="light"] #ksb{background:#ffffff');
+    expect(glass).toContain('html[data-design="stripe"][data-scheme="light"] dialog#kdlg{background:#ffffff');
   });
 });
