@@ -1,0 +1,69 @@
+#ws-fot-root {
+  color: var(--ws-text);
+  font-family: var(--ws-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: var(--ws-text-md, 14px);
+  line-height: var(--ws-leading, 1.45);
+}
+
+#ws-fot-root > .ws-ds {
+  background: var(--ws-bg);
+  border-radius: 0;
+}
+
+#ws-fot-root .ws-fot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ws-space-5, 24px);
+}
+
+#ws-fot-root .ws-fot-metrics,
+#ws-fot-root .ws-fot-charts {
+  display: grid;
+  gap: var(--ws-space-4, 16px);
+}
+
+#ws-fot-root .ws-fot-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#ws-fot-root .ws-fot-charts { grid-template-columns: minmax(0, 1fr); }
+#ws-fot-root .ws-fot-charts:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr); }
+
+#ws-fot-root .ws-fot-form,
+#ws-fot-root .ws-fot-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ws-space-3, 12px);
+  align-items: end;
+}
+
+#ws-fot-root .ws-fot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ws-space-2, 8px);
+  align-items: center;
+}
+
+#ws-fot-root .ws-num,
+#ws-fot-root input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+#ws-fot-root .ws-fot-amount {
+  width: 128px;
+  text-align: right;
+}
+
+#ws-fot-root .ws-fot-note {
+  margin: 0;
+  color: var(--ws-text-secondary);
+  font-size: var(--ws-text-sm, 13px);
+}
+
+#ws-fot-root .ws-fot-period td:first-child { font-weight: 600; }
+
+#ws-fot-root .ws-chart { height: 240px; }
+
+@media (max-width: 980px) {
+  #ws-fot-root .ws-fot-metrics,
+  #ws-fot-root .ws-fot-charts,
+  #ws-fot-root .ws-fot-form,
+  #ws-fot-root .ws-fot-filters { grid-template-columns: 1fr 1fr; }
+}
