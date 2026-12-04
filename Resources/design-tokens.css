@@ -24,17 +24,27 @@
   --ds-success: #22c55e;
   --ds-warning: #f59e0b;
   --ds-danger: #ef4444;
+  --ds-success-bg: #22c55e24;
+  --ds-warning-bg: #f59e0b24;
+  --ds-danger-bg: #ef444424;
+  --ds-neutral-bg: #ffffff14;
   --ds-focus: #a7cbff;
+  --ds-focus-width: 2px;
 
   --ds-blur: 15px;
+  --ds-blur-content: 0px;
+  --ds-saturate: 1.1;
   --ds-glass-opacity: 0.15;
   --ds-glass-opacity-surface: 0.72;
   --ds-border-color: rgba(255, 255, 255, 0.2);
   --ds-shadow: 0 12px 28px #17110c17;
+  --ds-shadow-soft: 0 2px 4px #17110c2e;
   --ds-highlight: inset 0 1px #ffffff14;
+  --ds-backdrop: #11131873;
 
   --ds-font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --ds-font-data: ui-monospace, "SF Mono", Menlo, monospace;
+  --ds-numeric: tabular-nums;
   --ds-font-size-sm: 12px;
   --ds-font-size-md: 13px;
   --ds-font-size-lg: 16px;
@@ -51,6 +61,15 @@
   --ds-table-row-height: 36px;
   --ds-sidebar-width: 240px;
   --ds-header-height: 56px;
+  --ds-main-max: 1560px;
+  --ds-control-height: 32px;
+  --ds-chip-height: 22px;
+  --ds-chip-pad-x: 8px;
+  --ds-chip-radius: 999px;
+  --ds-chip-font: 11px;
+  --ds-kpi-value-size: 22px;
+  --ds-dialog-radius: 16px;
+  --ds-dialog-pad: 16px;
 
   --ds-radius-sm: 8px;
   --ds-radius-md: 12px;
@@ -91,7 +110,13 @@
   --ds-glass-opacity-surface: 0.92;
   --ds-border-color: rgba(86, 93, 107, 0.22);
   --ds-shadow: 0 8px 22px #00000008;
+  --ds-shadow-soft: 0 2px 4px #00000014;
   --ds-highlight: inset 0 1px #ffffff;
+  --ds-backdrop: #0a11235c;
+  --ds-success-bg: #22c55e22;
+  --ds-warning-bg: #f59e0b22;
+  --ds-danger-bg: #ef444422;
+  --ds-neutral-bg: #252c3610;
 }
 
 :root[data-pal="graphite"] { --ds-accent: #8cbdfd; --ds-accent-soft: #8cbdfd25; --ds-on-accent: #17283f }

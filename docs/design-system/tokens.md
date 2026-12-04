@@ -38,11 +38,15 @@
 
 | Токен | Значение | Откуда |
 | --- | --- | --- |
-| `--ds-blur` | `15px` | Glassmorphism, диапазон 10–20px |
+| `--ds-blur` | `15px` | Glassmorphism, диапазон 10–20px. Только сайдбар, верхняя карточка, диалог |
+| `--ds-blur-content` | `0px` | Таблица, чип, поле, вложенная карточка. Liquid Glass dynamic blur не используется |
+| `--ds-saturate` | `1.1` | Уже стоит в `glass.css` (`saturate(1.1)`). Не радужный hue-rotate |
 | `--ds-glass-opacity` | `0.15`, в светлой теме `0.8` | Декоративная вуаль skill; в светлой теме порог «не тоньше 80%» |
 | `--ds-glass-opacity-surface` | `0.72`, в светлой теме `0.92` | Читаемая карточка. Вуаль 0.15 для текста таблиц не используется |
 | `--ds-border-color` | `rgba(255,255,255,0.2)`, в светлой `rgba(86,93,107,0.22)` | Граница Glassmorphism; в светлой теме граница видимая |
 | `--ds-shadow` | `0 12px 28px #17110c17` | Тень карточки `glass.css`. Светлая: `0 8px 22px #00000008` |
+| `--ds-shadow-soft` | `0 2px 4px #17110c2e` | Ближняя тень Soft UI Evolution. Светлая: `0 2px 4px #00000014` |
+| `--ds-backdrop` | `#11131873` | Подложка диалога из `glass.css`. Светлая: `#0a11235c` из `desktop.css` |
 | `--ds-highlight` | `inset 0 1px #ffffff14` | Верхний блик стекла |
 
 ## Шрифт и плотность
@@ -50,7 +54,8 @@
 | Токен | Значение | Откуда |
 | --- | --- | --- |
 | `--ds-font-ui` | системный sans | CSP `font-src 'none'`. Fira / Inter не загружаются |
-| `--ds-font-data` | системный monospace | Роль Fira Code без удалённого шрифта |
+| `--ds-font-data` | системный monospace | Роль Fira Code без удалённого шрифта. Имена остаются на `--ds-font-ui` |
+| `--ds-numeric` | `tabular-nums` | Суммы и числа в таблицах и KPI не прыгают по ширине |
 | `--ds-font-size-sm` | `12px` | Data-Dense `--font-size-small` |
 | `--ds-font-size-md` | `13px` | Текущий `body` |
 | `--ds-font-size-lg` | `16px` | Заголовок секции |
@@ -80,3 +85,24 @@
 | `--ds-z-toast` | `50` |
 
 При `prefers-reduced-motion: reduce` и при `html[data-motion="none"]` три длительности становятся `0ms`. Шкала z-index взята из правила skill «10, 20, 30, 50». Существующий `#file-progress` с `z-index: 1000` не переписывался.
+
+## Чипы, KPI, формы, диалоги
+
+| Токен | Значение | Откуда |
+| --- | --- | --- |
+| `--ds-success-bg` | `#22c55e24`, в светлой `#22c55e22` | Заливка чипа. Контраст не измерялся |
+| `--ds-warning-bg` | `#f59e0b24`, в светлой `#f59e0b22` | То же |
+| `--ds-danger-bg` | `#ef444424`, в светлой `#ef444422` | То же |
+| `--ds-neutral-bg` | `#ffffff14`, в светлой `#252c3610` | Нейтральный чип |
+| `--ds-focus-width` | `2px` | Soft UI Evolution: outline 2–3px |
+| `--ds-main-max` | `1560px` | Текущий `main` в `desktop.css` |
+| `--ds-control-height` | `32px` | Плотное поле |
+| `--ds-chip-height` | `22px` | Чип статуса |
+| `--ds-chip-pad-x` | `8px` | |
+| `--ds-chip-radius` | `999px` | Pill |
+| `--ds-chip-font` | `11px` | |
+| `--ds-kpi-value-size` | `22px` | Короче декоративных 29px в `glass.css` |
+| `--ds-dialog-radius` | `16px` | Плотный диалог, не скругление 25px живого стекла |
+| `--ds-dialog-pad` | `16px` | |
+
+Переменные Liquid Glass `--chromatic-aberration`, `--iridescent` и `--morph-duration: 400-600ms` в файл не записывались: для плотного стола они отклонены.

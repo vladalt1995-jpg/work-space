@@ -20,6 +20,7 @@ Skill: `.cursor/skills/ui-ux-pro-max` (локальная копия в рабо
 | --- | --- |
 | internal dashboard recruiting workspace glassmorphism frosted warm surfaces high density dark theme tables cards sidebar | Pattern: Horizontal Scroll Journey. Style: Dark Mode (OLED). Цвета: `#0F172A` `#1E293B` `#22C55E` `#020617` `#F8FAFC`. Шрифт: Fira Code / Fira Sans. Anti-patterns: Light mode default, Slow rendering. |
 | job board recruitment HR analytics dashboard | Pattern: AI Personalization Landing. Style: Exaggerated Minimalism. Цвета: `#0369A1` `#0EA5E9` `#22C55E` `#F0F9FF` `#0C4A6E`. Anti-patterns: Outdated forms, Hidden filters. |
+| internal tool recruiting operations workspace dashboard dark glassmorphism | Снова Horizontal Scroll Journey и Dark Mode (OLED), те же slate-цвета. Anti-patterns агрегатора: Slow updates, No automation. Оболочкой не принят. |
 
 Эти два прогона не приняты как оболочка приложения. Ниже — синтез доменных поисков того же skill и уже существующего `Resources/glass.css`. Контраст в браузере и в WKWebView на этом шаге не измерялся.
 
@@ -49,13 +50,33 @@ Skill: `.cursor/skills/ui-ux-pro-max` (локальная копия в рабо
 - Карточка, таблица, поле и диалог с текстом: поверхность около 0.72 в тёмной теме (`#292827b8`, как `--panel` в `glass.css`) и не ниже 0.8 в светлой. Skill прямо запрещает белую вуаль 10% на карточке со текстом.
 - Вложенное стекло не блюрит повторно. В `glass.css` у `.card .card` blur уже снят.
 - Граница: `rgba(255,255,255,0.2)` в тёмной теме. В светлой — тёмная, не `border-white/10`.
-- Акцент действий остаётся текущим `#8cbdfd` / светлый `#527eaf` и палитры graphite, indigo, emerald, amber из `glass.css`. Электрический `#0080FF` из строки Glassmorphism не подменяет кнопки.
+- Акцент действий остаётся текущим `#8cbdfd` / светлый `#527eaf` и палитры graphite, indigo, emerald, amber из `glass.css`. Электрический `#0080FF` и неоновый фиолетовый `#8B00FF` из строки Glassmorphism не подменяют кнопки и не становятся градиентом.
 - Статусы данных: зелёный `#22C55E`, янтарь `#F59E0B`, красный `#EF4444`. Цвет не единственный признак статуса.
+- Тени ближе к Soft UI Evolution: мягкий ближний слой `0 2px 4px`, без неоморфной «выдавленности». Длительность этой строки — 200–300ms, у нас верхняя граница 280ms.
+
+## Liquid Glass
+
+Запрос «liquid glass glassmorphism frosted macos warm dark» вернул Glassmorphism первым и Liquid Glass вторым. Из Liquid Glass берётся только материал macOS: полупрозрачная приподнятая карточка, один `backdrop-filter: blur` и лёгкий saturate. В текущем `glass.css` saturate уже `1.1` — это и есть `--ds-saturate`.
+
+Не берётся то, что сама строка Liquid Glass помечает как дорогую и неподходящую для сложных данных: радужный iridescent, chromatic aberration, `hue-rotate`, `blend-mode: screen`, морфинг 400–600ms, динамический blur. Производительность строки: Moderate–Poor. Колонка «не использовать»: performance-limited, critical accessibility, complex data. Рабочий стол кандидатов, штата, задач, ФОТ и документов — как раз плотные данные.
+
+Blur есть у сайдбара, верхней карточки и диалога. Таблица, чип, поле и вложенная карточка читают `--ds-blur-content: 0px`.
+
+## Компоненты
+
+Оболочка: сайдбар и основная колонка. Новая ширина сайдбара 240px, живой сайдбар 208px не трогается. Основная колонка не шире 1560px, как `main` в `desktop.css`.
+
+- **Таблица.** Строка 36px, числа с `font-variant-numeric: tabular-nums` (`--ds-numeric`). Шапка липкая внутри своей прокрутки. Широкая таблица не раздвигает страницу.
+- **Карточка KPI.** Отступ 12px, значение 22px, подпись 12px. Одно число и короткая подпись, без декоративного счётчика на каждой карточке.
+- **Чип статуса.** Высота 22px, горизонтальный отступ 8px, радиус pill. Заливка — слабая альфа статуса (`--ds-success-bg` и соседние). Рядом со цветом всегда слово статуса. Контраст чипа на стекле не измерялся.
+- **Форма.** Высота контрола 32px. У поля есть связанный label, placeholder его не заменяет. После отправки видно состояние загрузки, затем успех или ошибка. Источник: ux-поиск form/dialog/focus.
+- **Диалог.** Плотная поверхность `--ds-surface-solid`, один blur, радиус 16px, отступ 16px, слой `--ds-z-dialog`. Подложка `--ds-backdrop`. Открытие не длиннее `--ds-duration-slow`.
+- **Focus.** Кольцо `--ds-focus` толщиной `--ds-focus-width` (2px). Не снимать outline без замены.
 
 ## Типографика
 
-- Интерфейс: `-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`.
-- Табличные числа и моноширинные поля: `ui-monospace, "SF Mono", Menlo, monospace`.
+- Имена и обычный текст: `-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif` (`--ds-font-ui`).
+- Суммы ФОТ, табельные числа и коды: `ui-monospace` плюс `--ds-numeric: tabular-nums`, чтобы разряды не прыгали.
 - Размеры плотности: 12px вспомогательный, 13px основной (как `body` сейчас), 16px заголовок секции.
 - Межстрочный 1.45.
 - Fira Sans, Fira Code и Inter записать как рекомендацию skill. Подключать удалённо нельзя. Локальная упаковка шрифта — отдельное решение, в этот шаг не входит.
