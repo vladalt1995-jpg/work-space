@@ -17,6 +17,7 @@ import { FotRead } from "./islands/fot-read";
 import { FotScreen } from "./islands/fot-screen";
 import { TodayScreen } from "./islands/today-screen";
 import { CandidatesScreen } from "./islands/candidates-screen";
+import { TasksScreen } from "./islands/tasks-screen";
 import { placeGalleryHost, placeGridsHost, placeUpdateHost } from "./island/mount";
 import { DesignSettings, Island } from "./stripe/gate";
 import { StripeChat, StripeCloud, StripeDocumentsCard, StripeDocumentsSettings, StripeScripts, StripeUpdates } from "./stripe/screens";
@@ -82,6 +83,12 @@ function paint(): void {
     candidates.dataset.react = "1";
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) candidates.dataset.reduce = "1";
     show(candidates, <Island classic={null} stripe={<CandidatesScreen />} />);
+  }
+  const tasks = document.getElementById("ws-tasks-root");
+  if (tasks && !tasks.dataset.react) {
+    tasks.dataset.react = "1";
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) tasks.dataset.reduce = "1";
+    show(tasks, <Island classic={null} stripe={<TasksScreen />} />);
   }
 }
 

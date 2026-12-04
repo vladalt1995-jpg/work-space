@@ -18,8 +18,8 @@ if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
 
 function hostRequestsCalm(): boolean {
   if (typeof document === "undefined") return false;
-  const root = document.getElementById("ws-today-root") || document.getElementById("ws-cands-root") || document.getElementById("ws-fot-root");
-  if (root?.dataset.reduce === "1") return true;
+  const roots = ["ws-today-root", "ws-cands-root", "ws-fot-root", "ws-tasks-root"];
+  if (roots.some((id) => document.getElementById(id)?.dataset.reduce === "1")) return true;
   return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
