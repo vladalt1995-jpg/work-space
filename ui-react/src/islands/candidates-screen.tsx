@@ -349,8 +349,10 @@ export function CandidatesScreen() {
         <div className="ds-kpi"><span>Всего</span><b>{data.kpis.total}</b><small className="ds-muted">С учётом истории</small></div>
       </div>
       <CreateForm data={data} />
-      <Toolbar data={data} />
-      <Chips data={data} />
+      <section className="ds-panel">
+        <Toolbar data={data} />
+        <Chips data={data} />
+      </section>
       <ArchiveNote data={data} />
       {data.view === "board" ? <Board data={data} /> : <Table data={data} />}
     </div>
