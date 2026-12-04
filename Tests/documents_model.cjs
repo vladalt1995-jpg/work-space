@@ -1,0 +1,20 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const context=vm.createContext({});const script=fs.readFileSync(path.join(__dirname,'../Resources/documents.js'),'utf8').split('let docStorageState=')[0];vm.runInContext(script+';globalThis.model=ContractDocs;',context);const model=context.model;
+const c={id:'c1',name:'Test',contract:'Нет',readiness:{documents:false},unknown:{keep:true}};
+assert.equal(model.requirements(c).length,0);assert.equal(c.desktopContractDocs,undefined,'view must not create or change data');
+for(const [key,count]of [['patent',13],['residence',8],['eaeu',11]]){model.select(c,key);assert.equal(model.requirements(c).length,count)}
+assert.throws(()=>model.select(c,'unknown'));model.select(c,'patent');
+const f={id:'f1',rootId:'root1',relativePath:'Test/bank/f.pdf',sha256:'abc',name:'f.pdf',bytes:4};model.add(c,'bank',[f]);
+assert.equal(model.summary(c).loaded,1);assert.equal(model.summary(c).reviewed,0);
+model.edit(c,'bank',{reviews:{patent:true},note:'Checked'});
+assert.equal(model.summary(c).reviewed,0,'unverified file presence must not count as reviewed');
+assert.equal(model.summary(c,{f1:{state:'ok'}}).reviewed,1);
+assert.equal(model.summary(c,{f1:{state:'changed'}}).reviewed,0);
+assert.equal(model.summary(c,{f1:{state:'unavailable'}}).reviewed,0);
+model.select(c,'residence');assert.equal(model.files(c,'bank').length,1);assert.equal(model.item(c,'bank').note,'Checked');assert.equal(model.summary(c,{f1:{state:'ok'}}).reviewed,0,'review must not carry to a different contract basis');
+assert.match(model.requirements(c).find(x=>x.key==='insurance').hint,/ОМС/);
+model.select(c,'patent');assert.equal(model.summary(c,{f1:{state:'ok'}}).reviewed,1);
+model.add(c,'bank',[{...f,id:'f2'}]);assert.equal(model.summary(c,{f1:{state:'ok'},f2:{state:'ok'}}).reviewed,0,'new attachments invalidate reviews');
+assert.equal(c.contract,'Нет');assert.equal(c.readiness.documents,false);assert.deepEqual(c.unknown,{keep:true});
+assert.equal(model.requirements(c).find(x=>x.key==='amina').hint.includes('Два скриншота'),true);
+console.log('PASS: user checklists 13/8/11, no auto mutation, preserved files and notes across categories, separate reviews per category, missing/changed file protection, new file invalidates review, contract/readiness untouched.');

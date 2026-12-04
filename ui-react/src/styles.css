@@ -1,0 +1,186 @@
+#workspace-react-island {
+  margin-top: 12px;
+  color: var(--tx);
+  font-family: var(--ws-font, system-ui, sans-serif);
+  font-size: var(--type-body, 13px);
+  line-height: 1.5;
+}
+
+#workspace-react-island .ws-gallery {
+  display: grid;
+  gap: var(--space-md, 12px);
+}
+
+#workspace-react-island h3,
+#workspace-react-island h4 {
+  margin: 0;
+  font-size: var(--type-title, 15px);
+  font-weight: 600;
+}
+
+#workspace-react-island .ws-note,
+#workspace-react-island .ws-field {
+  color: var(--mu);
+  font-size: var(--type-caption, 11px);
+}
+
+#workspace-react-island .ws-swatches,
+#workspace-react-island .ws-tags,
+#workspace-react-island .ws-actions,
+#workspace-react-island .ws-tabs,
+#workspace-react-island .ws-side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm, 8px);
+}
+
+#workspace-react-island .ws-swatch {
+  width: 72px;
+  min-height: 36px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s, 13px);
+  color: var(--tx);
+  font-size: 9px;
+  overflow: hidden;
+}
+
+#workspace-react-island .ws-layout {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: var(--space-lg, 16px);
+}
+
+#workspace-react-island .ws-side {
+  flex-direction: column;
+  align-items: stretch;
+  padding: var(--space-md, 12px);
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: var(--r, 22px);
+}
+
+#workspace-react-island .ws-side button,
+#workspace-react-island .ws-tabs button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--tx2);
+  border-radius: var(--r-s, 13px);
+  padding: 8px 12px;
+  font: inherit;
+  cursor: pointer;
+  transition: background calc(0.18s * var(--motion-scale, 1)), color calc(0.18s * var(--motion-scale, 1));
+}
+
+#workspace-react-island .ws-side button.on,
+#workspace-react-island .ws-tabs button.on {
+  background: var(--acs);
+  color: var(--ac);
+}
+
+#workspace-react-island .ws-card {
+  display: grid;
+  gap: var(--space-md, 12px);
+  padding: var(--space-lg, 16px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r, 22px);
+}
+
+#workspace-react-island .ws-btn {
+  border-radius: var(--r-s, 13px);
+  padding: 9px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform calc(0.12s * var(--motion-scale, 1)), background calc(0.18s * var(--motion-scale, 1));
+}
+
+#workspace-react-island .ws-btn-primary {
+  background: var(--ac);
+  color: var(--acx);
+  border: 1px solid transparent;
+}
+
+#workspace-react-island .ws-btn-quiet {
+  background: var(--raise);
+  color: var(--tx);
+  border: 1px solid var(--line2);
+}
+
+#workspace-react-island .ws-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+#workspace-react-island .ws-tag {
+  border: 1px solid var(--line2);
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: var(--type-caption, 11px);
+}
+
+#workspace-react-island .ws-tag[data-tone="work"] { color: var(--s-work); border-color: var(--s-work); }
+#workspace-react-island .ws-tag[data-tone="miss"] { color: var(--s-miss); border-color: var(--s-miss); }
+#workspace-react-island .ws-tag[data-tone="docs"] { color: var(--s-docs); border-color: var(--s-docs); }
+#workspace-react-island .ws-tag[data-tone="house"] { color: var(--s-house); border-color: var(--s-house); }
+#workspace-react-island .ws-tag[data-tone="hired"] { color: var(--s-hired); border-color: var(--s-hired); }
+#workspace-react-island .ws-tag[data-tone="lost"] { color: var(--s-lost); border-color: var(--s-lost); }
+#workspace-react-island .ws-tag[data-tone="ref"] { color: var(--s-ref); border-color: var(--s-ref); }
+
+#workspace-react-island .ws-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s, 13px);
+}
+
+#workspace-react-island .ws-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: transparent;
+}
+
+#workspace-react-island .ws-table th,
+#workspace-react-island .ws-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+#workspace-react-island .ws-table th {
+  color: var(--mu);
+  font-size: 10px;
+  background: var(--raise);
+}
+
+#workspace-react-island .ws-table tr:hover td {
+  background: var(--rowh);
+}
+
+#workspace-react-island .ws-field {
+  display: grid;
+  gap: 6px;
+}
+
+#workspace-react-island .ws-field input {
+  font: inherit;
+  color: var(--tx);
+  background: var(--raise);
+  border: 1px solid var(--line2);
+  border-radius: var(--r-s, 13px);
+  padding: 8px 11px;
+}
+
+#workspace-react-island .ws-sheet,
+#workspace-react-island .ws-toast {
+  padding: var(--space-md, 12px);
+  background: var(--raise);
+  border: 1px solid var(--line2);
+  border-radius: var(--r-s, 13px);
+}
+
+#workspace-react-island[data-reduce="1"] .ws-btn,
+#workspace-react-island[data-reduce="1"] .ws-side button,
+#workspace-react-island[data-reduce="1"] .ws-tabs button {
+  transition: none;
+}

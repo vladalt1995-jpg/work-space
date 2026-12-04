@@ -1,0 +1,86 @@
+import "./styles.css";
+import "./stripe/tokens.css";
+import "./stripe/components/components.css";
+import "./stripe/layout.css";
+import { flushSync } from "react-dom";
+import { createRoot, type Root } from "react-dom/client";
+import type { ReactNode } from "react";
+import { applyTheme } from "./design/apply-theme";
+import { Gallery } from "./gallery/gallery";
+import { AcceptedGrids } from "./islands/accepted-grids";
+import { UpdatePanel } from "./islands/update-panel";
+import { ChatColumn } from "./islands/chat-column";
+import { CloudActions } from "./islands/cloud-actions";
+import { DocumentsCard, DocumentsSettings } from "./islands/documents-island";
+import { ScriptsIsland } from "./islands/scripts-island";
+import { FotRead } from "./islands/fot-read";
+import { TodayScreen } from "./islands/today-screen";
+import { placeGalleryHost, placeGridsHost, placeUpdateHost } from "./island/mount";
+import { DesignSettings, Island } from "./stripe/gate";
+import { StripeChat, StripeCloud, StripeDocumentsCard, StripeDocumentsSettings, StripeFot, StripeScripts, StripeToday, StripeUpdates } from "./stripe/screens";
+
+const roots = new Map<HTMLElement, Root>();
+
+function unmountDetachedRoots(): void {
+  for (const [node, root] of roots) {
+    if (node.isConnected) continue;
+    root.unmount();
+    roots.delete(node);
+  }
+}
+
+function show(node: HTMLElement, element: ReactNode): void {
+  let root = roots.get(node);
+  if (!root) {
+    root = createRoot(node);
+    roots.set(node, root);
+  }
+  flushSync(() => {
+    root.render(element);
+  });
+}
+
+function paint(): void {
+  unmountDetachedRoots();
+  const update = placeUpdateHost(document);
+  if (update) show(update, <Island classic={<UpdatePanel />} stripe={<StripeUpdates />} />);
+  const gallery = placeGalleryHost(document);
+  if (gallery) {
+    applyTheme(gallery, "glass");
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) gallery.dataset.reduce = "1";
+    show(gallery, <Gallery />);
+  }
+  const grids = placeGridsHost(document);
+  if (grids) show(grids, <AcceptedGrids />);
+  document.querySelectorAll<HTMLElement>("[data-react-island]").forEach((node) => {
+    if (node.dataset.react === "1") return;
+    node.dataset.react = "1";
+    const kind = node.dataset.reactIsland;
+    if (kind === "chat-column") show(node, <Island classic={<ChatColumn person={node.dataset.person || ""} kind={node.dataset.kind || "candidate"} />} stripe={<StripeChat person={node.dataset.person || ""} kind={node.dataset.kind || "candidate"} />} />);
+    else if (kind === "scripts") show(node, <Island classic={<ScriptsIsland />} stripe={<StripeScripts />} />);
+    else if (kind === "documents-card") show(node, <Island classic={<DocumentsCard person={node.dataset.person || ""} />} stripe={<StripeDocumentsCard person={node.dataset.person || ""} />} />);
+    else if (kind === "documents") show(node, <Island classic={<DocumentsSettings />} stripe={<StripeDocumentsSettings />} />);
+    else if (kind === "cloud") show(node, <Island classic={<CloudActions />} stripe={<StripeCloud />} />);
+    else if (kind === "design-system") show(node, <DesignSettings />);
+  });
+  const fot = document.getElementById("ws-fot-root");
+  if (fot && fot.dataset.react !== "1") {
+    fot.dataset.react = "1";
+    show(fot, <Island classic={<FotRead />} stripe={<StripeFot />} />);
+  }
+  const today = document.getElementById("ws-today-root");
+  if (today && !today.dataset.react) {
+    today.dataset.react = "1";
+    show(today, <Island classic={<TodayScreen />} stripe={<StripeToday />} />);
+  }
+}
+
+(window as Window & { workSpacePaint?: () => void }).workSpacePaint = paint;
+paint();
+const root = document.documentElement;
+if (root) {
+  const observer = new MutationObserver(() => {
+    paint();
+  });
+  observer.observe(root, { childList: true, subtree: true });
+}

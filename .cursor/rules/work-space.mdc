@@ -1,0 +1,10 @@
+---
+description: Work Space architecture, data preservation and handoff
+alwaysApply: true
+---
+Прочитай AGENTS.md и docs/MIGRATION.md перед изменениями.
+Work Space — Swift AppKit + WKWebView, не Electron. Отвечай по-русски.
+Не восстанавливай удалённый ИИ. Сохраняй веб-мессенджеры и их сессии.
+Не меняй личную базу, ключи, bundle ID или профили. ../sources/ только для чтения.
+Resources/workspace.html — генерируемый файл, не редактируй его вручную.
+Архив миграции не содержит рабочей базы и приватных ключей: не подменяй их пустыми данными ради прохождения тестов.

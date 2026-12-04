@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),Cloud=require('../Resources/cloud-model.js');
+const context=vm.createContext({Date,Error});vm.runInContext(fs.readFileSync(__dirname+'/../Resources/archive.js','utf8').split('function appendArchiveAction')[0],context);const model=vm.runInContext('RecordArchive',context);
+const row={id:'c',status:'В работе',log:[{s:'В работе'}],desktopChats:{version:1,links:{}},docs:[{id:'passport'}],unknown:{keep:true}};const before=structuredClone(row);
+model.set(row,true,'2026-11-05T10:00:00.000Z');assert.equal(model.manual(row),true);model.set(row,false,'2026-11-05T11:00:00.000Z');assert.equal(model.manual(row),false);
+const {desktopArchive,...rest}=row;assert.deepEqual(rest,before);assert.throws(()=>model.set(row,'yes'));assert.throws(()=>model.set(row,true,'invalid'));
+const base={cands:[structuredClone(before)],staff:[{id:'s',status:'Работает'}],tasks:[{id:'t',candId:'c',done:false}],fot:[{id:'f',sum:100}],sheets:[]},local=structuredClone(base),remote=structuredClone(base);
+model.set(local.cands[0],true);model.set(local.staff[0],true);remote.cands[0].name='Remote correction';let merged=Cloud.merge(base,local,remote);assert.equal(merged.conflicts.length,0);assert.equal(merged.data.cands[0].desktopArchive.archived,true);assert.equal(merged.data.cands[0].name,'Remote correction');assert.equal(merged.data.staff[0].status,'Работает');assert.equal(merged.data.tasks[0].done,false);assert.equal(merged.data.fot[0].sum,100);
+console.log('PASS: reversible archive preserves status/history/chats/documents/tasks/FOT; two-client cloud merge retains archive and independent edits');

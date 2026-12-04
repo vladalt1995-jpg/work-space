@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function member(space) {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/workspaces/$(space)/members/$(request.auth.uid));
+    }
+    match /workspaces/{space}/members/{uid} {
+      // Membership is provisioned only by the owner using the Firebase console.
+      allow read, write: if false;
+    }
+    match /workspaces/{space}/state/current {
+      allow get: if member(space);
+      allow create, update: if member(space)
+        && request.resource.data.keys().hasOnly(['schema','chunks','sha256','minBuild','relayMembers'])
+        && request.resource.data.schema == 1
+        && (!('minBuild' in request.resource.data) || (request.resource.data.minBuild == 135
+          && request.resource.data.relayMembers is list && request.resource.data.relayMembers.size() == 2
+          && registered(space, request.resource.data.relayMembers[0]) && registered(space, request.resource.data.relayMembers[1])))
+        && (resource == null || !('minBuild' in resource.data) || request.resource.data.minBuild >= resource.data.minBuild)
+        && request.resource.data.chunks is list
+        && request.resource.data.chunks.size() > 0
+        && request.resource.data.chunks.size() <= 110
+        && request.resource.data.sha256 is string
+        && request.resource.data.sha256.matches('^[a-f0-9]{64}$');
+      allow list, delete: if false;
+    }
+    match /workspaces/{space}/chunks/{chunk} {
+      allow get: if member(space);
+      allow create: if member(space)
+        && chunk.matches('^[a-f0-9]{64}$')
+        && request.resource.data.keys().hasOnly(['payload'])
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() <= 400000;
+      // Chunks are immutable; existing snapshots must stay readable during publication.
+      allow update: if false;
+      allow list: if member(space) && relayMigrationReady(space);
+      allow delete: if member(space) && relayMigrationReady(space)
+        && !(chunk in get(/databases/$(database)/documents/workspaces/$(space)/state/current).data.chunks);
+    }
+    function relayMigrationReady(space) {
+      let state = get(/databases/$(database)/documents/workspaces/$(space)/state/current).data;
+      return state.minBuild == 135 && state.relayMembers.size() == 2
+        && get(/databases/$(database)/documents/workspaces/$(space)/relayClients/$(state.relayMembers[0])).data.ready == true
+        && get(/databases/$(database)/documents/workspaces/$(space)/relayClients/$(state.relayMembers[1])).data.ready == true;
+    }
+    function registered(space, uid) {
+      return exists(/databases/$(database)/documents/workspaces/$(space)/relayClients/$(uid));
+    }
+    function generation(space, uid) {
+      return get(/databases/$(database)/documents/workspaces/$(space)/relayClients/$(uid)).data.generation;
+    }
+    function relayCollected(space, hash) {
+      let object = get(/databases/$(database)/documents/workspaces/$(space)/relayObjects/$(hash)).data;
+      let a = object.targets[0];
+      let b = object.targets[1];
+      return object.ready == false
+        && get(/databases/$(database)/documents/workspaces/$(space)/relayObjects/$(hash)/receipts/$(a)).data.generation == generation(space, a)
+        && get(/databases/$(database)/documents/workspaces/$(space)/relayObjects/$(hash)/receipts/$(b)).data.generation == generation(space, b)
+        && !exists(/databases/$(database)/documents/workspaces/$(space)/relayObjects/$(hash)/requests/$(a))
+        && !exists(/databases/$(database)/documents/workspaces/$(space)/relayObjects/$(hash)/requests/$(b));
+    }
+    match /workspaces/{space}/relayClients/{uid} {
+      allow get, list: if member(space);
+      allow create, update: if member(space) && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','generation','build','ready','requestRevision','receiptRevision'])
+        && (!('receiptRevision' in request.resource.data) || (request.resource.data.receiptRevision is string && request.resource.data.receiptRevision.size() <= 64))
+        && (!('requestRevision' in request.resource.data) || (request.resource.data.requestRevision is string && request.resource.data.requestRevision.size() <= 64))
+        && request.resource.data.uid == uid && request.resource.data.build >= 135
+        && request.resource.data.generation is string && request.resource.data.generation.size() <= 64
+        && request.resource.data.ready is bool;
+      allow delete: if false;
+    }
+    match /workspaces/{space}/relayObjects/{hash} {
+      allow get, list: if member(space);
+      allow create: if member(space) && hash.matches('^[a-f0-9]{64}$')
+        && request.resource.data.keys().hasOnly(['targets','bytes','parts','kind','name','ready','cleaned'])
+        && request.resource.data.targets is list && request.resource.data.targets.size() == 2
+        && request.resource.data.targets[0] != request.resource.data.targets[1]
+        && request.auth.uid in request.resource.data.targets
+        && registered(space, request.resource.data.targets[0]) && registered(space, request.resource.data.targets[1])
+        && request.resource.data.bytes is int && request.resource.data.bytes >= 0 && request.resource.data.bytes <= 536870912
+        && request.resource.data.parts is int && request.resource.data.parts > 0 && request.resource.data.parts <= 2048
+        && request.resource.data.parts * 262144 >= request.resource.data.bytes
+        && ((request.resource.data.parts == 1 && request.resource.data.bytes == 0) || (request.resource.data.parts - 1) * 262144 < request.resource.data.bytes)
+        && request.resource.data.kind in ['text','preview','file']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 512
+        && request.resource.data.ready == false && request.resource.data.cleaned == false;
+      allow update: if member(space) && request.auth.uid in resource.data.targets
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ready','cleaned'])
+        && request.resource.data.ready is bool && request.resource.data.cleaned is bool
+        && (!request.resource.data.cleaned || relayCollected(space, hash));
+      allow delete: if false;
+      match /parts/{part} {
+        allow get: if member(space);
+        allow create: if member(space) && part.matches('^[0-9]{1,4}$')
+          && int(part) < get(/databases/$(database)/documents/workspaces/$(space)/relayObjects/$(hash)).data.parts
+          && request.auth.uid in get(/databases/$(database)/documents/workspaces/$(space)/relayObjects/$(hash)).data.targets
+          && get(/databases/$(database)/documents/workspaces/$(space)/relayObjects/$(hash)).data.ready == false
+          && request.resource.data.keys().hasOnly(['payload'])
+          && request.resource.data.payload is string && request.resource.data.payload.size() <= 400000;
+        allow update: if member(space) && request.resource.data == resource.data;
+        allow delete: if member(space) && relayCollected(space, hash);
+        allow list: if false;
+      }
+      match /receipts/{uid} {
+        allow get: if member(space);
+        allow create, update: if member(space) && request.auth.uid == uid
+          && request.auth.uid in get(/databases/$(database)/documents/workspaces/$(space)/relayObjects/$(hash)).data.targets
+          && request.resource.data.keys().hasOnly(['generation'])
+          && request.resource.data.generation == generation(space, uid);
+        allow delete, list: if false;
+      }
+      match /requests/{uid} {
+        allow get: if member(space);
+        allow create, update: if member(space) && request.auth.uid == uid && hash.matches('^[a-f0-9]{64}$')
+          && request.resource.data.keys().hasOnly(['generation'])
+          && request.resource.data.generation == generation(space, uid);
+        allow delete: if member(space) && request.auth.uid == uid;
+        allow list: if false;
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

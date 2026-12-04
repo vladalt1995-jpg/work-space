@@ -1,0 +1,1 @@
+{"hosting":{"site":"work-space-c0455","public":"public","ignore":["firebase.json","**/.*","**/node_modules/**"],"headers":[{"source":"/updates/stable.json","headers":[{"key":"Cache-Control","value":"no-store"}]},{"source":"/updates/**/*.zip","headers":[{"key":"Cache-Control","value":"public,max-age=31536000,immutable"}]}]}}

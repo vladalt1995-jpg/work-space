@@ -1,0 +1,16 @@
+build/
+QA/
+Design/
+Hosting/public/
+TelegramPrototype/td/
+TelegramPrototype/td-build/
+TelegramPrototype/openssl*/
+TelegramPrototype/tools/
+**/*.log
+**/*.wpvault
+**/*.wpai
+**/*.p12
+**/*.pem
+**/signing.json
+**/update-ed25519.key
+**/work-platform-data.json

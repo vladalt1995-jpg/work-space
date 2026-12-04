@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),M=require('../Resources/cloud-model.js');
+const base={cands:[{id:'a',name:'Анна',phone:'1',extra:{x:1}}],fot:[{id:'f',sum:100}],sheets:[],cfg:{desktopAppearance:'amber',custom:'kept'},unknown:{flag:true}};
+const clone=x=>structuredClone(x);
+let l=clone(base),r=clone(base);l.cands[0].phone='2';r.cands[0].name='Анна А';
+let merged=M.merge(base,l,r);assert.equal(merged.conflicts.length,0);assert.equal(merged.data.cands[0].phone,'2');assert.equal(merged.data.cands[0].name,'Анна А');assert.equal(merged.data.fot[0].sum,100);assert.deepEqual(merged.data.unknown,{flag:true});
+l=clone(base);r=clone(base);l.cands[0].phone='2';r.cands[0].phone='3';merged=M.merge(base,l,r);assert.equal(merged.conflicts.length,1);
+for(const choice of ['local','remote'])assert.equal(M.merge(base,l,r,{[merged.conflicts[0].key]:choice}).data.cands[0].phone,choice==='local'?'2':'3');
+l=clone(base);r=clone(base);l.cands=[];assert.equal(M.merge(base,l,r).data.cands.length,0);r.cands[0].phone='changed';assert.equal(M.merge(base,l,r).conflicts.length,1);
+l=clone(base);r=clone(base);l.cands.push({id:'l',name:'Left'});r.cands.push({id:'r',name:'Right'});assert.equal(M.merge(base,l,r).data.cands.length,3);
+const a={list:[{id:'x',deep:{x:1,y:2}}]},b=clone(a),c=clone(a);b.list[0].deep.x=3;c.list[0].deep.y=4;assert.equal(M.merge(a,b,c).conflicts.length,0);
+assert(M.same({a:1,b:2},{b:2,a:1}));assert(!M.same({a:1},{a:1,b:null}));assert.equal(M.merge({x:1},{},{x:1}).data.x,undefined);assert.equal(M.merge({x:1},{x:null},{x:1}).data.x,null);
+const malicious=JSON.parse('{"__proto__":{"polluted":true},"constructor":{"x":2}}');const safe=M.merge({},malicious,{}).data;assert.equal({}.polluted,undefined);assert.equal(safe.__proto__.polluted,true);
+assert.equal(M.shared(base).cfg.desktopAppearance,undefined);assert.equal(M.withLocal(M.shared(base),base).cfg.desktopAppearance,'amber');assert.equal(base.cfg.desktopAppearance,'amber');
+assert.deepEqual(M.merge(base,base,base).data,base);
+let big={cands:Array.from({length:10000},(_,i)=>({id:String(i),name:'Кандидат '+i,phone:'1'})),fot:[],sheets:[]};l=clone(big);r=clone(big);l.cands[100].phone='2';r.cands[9999].name='Changed';const started=performance.now();merged=M.merge(big,l,r);assert.equal(merged.conflicts.length,0);assert.equal(merged.data.cands.length,10000);console.log('PASS: three-way merge, independent edits, deletion/update conflicts, resolutions, null/missing, unknown fields, prototype safety, 10k candidates in '+Math.round(performance.now()-started)+'ms');

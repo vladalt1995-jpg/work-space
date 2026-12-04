@@ -1,0 +1,109 @@
+.ws-ds .ws-shell {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100%;
+}
+.ws-ds .ws-side {
+  background: var(--ws-bg-elevated);
+  border-right: 1px solid var(--ws-border);
+  padding: var(--ws-space-4) var(--ws-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ws-space-1);
+}
+.ws-ds .ws-brand {
+  margin: 0 0 var(--ws-space-4);
+  padding: 0 var(--ws-space-3);
+  font-size: var(--ws-text-lg);
+  font-weight: var(--ws-weight-semibold);
+  letter-spacing: -0.02em;
+}
+.ws-ds .ws-main {
+  min-width: 0;
+  padding: var(--ws-space-6) var(--ws-space-7);
+}
+.ws-ds .ws-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ws-space-5);
+  max-width: 1040px;
+}
+.ws-ds .ws-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ws-space-4);
+}
+.ws-ds .ws-page-head h1 {
+  margin: 0;
+  font-size: var(--ws-text-xl);
+  font-weight: var(--ws-weight-semibold);
+  letter-spacing: -0.02em;
+}
+.ws-ds .ws-page-head p,
+.ws-ds .ws-copy {
+  margin: var(--ws-space-1) 0 0;
+  color: var(--ws-text-secondary);
+  font-size: var(--ws-text-sm);
+}
+.ws-ds .ws-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ws-space-4);
+}
+.ws-ds .ws-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.6fr);
+  gap: var(--ws-space-4);
+  align-items: end;
+}
+.ws-ds .ws-card .ws-tabs {
+  margin-bottom: calc(var(--ws-space-3) * -1);
+}
+.ws-ds .ws-settings { max-width: 640px; }
+.ws-ds .ws-scheme { margin: var(--ws-space-5) 0 var(--ws-space-4); }
+html[data-design="stripe"] .ws-ds .ws-scheme { margin: var(--ws-space-4) 0 0; }
+.ws-ds .ws-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--ws-space-2);
+}
+.ws-ds .ws-progress {
+  height: 4px;
+  margin-top: var(--ws-space-2);
+  background: var(--ws-bg-muted);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.ws-ds .ws-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--ws-accent);
+}
+.ws-ds .ws-classic-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--ws-border);
+}
+.ws-ds .ws-classic-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--ws-space-4);
+  align-items: center;
+  padding: var(--ws-space-3) 0;
+  border-bottom: 1px solid var(--ws-border);
+}
+.ws-ds .ws-classic-row strong { font-weight: var(--ws-weight-semibold); }
+.ws-ds .ws-classic-row p {
+  margin: 2px 0 0;
+  color: var(--ws-text-secondary);
+  font-size: var(--ws-text-sm);
+}
+@media (max-width: 900px) {
+.ws-ds .ws-shell { grid-template-columns: 1fr; }
+.ws-ds .ws-metrics { grid-template-columns: 1fr; }
+.ws-ds .ws-classic-row { grid-template-columns: 1fr; }
+
+}

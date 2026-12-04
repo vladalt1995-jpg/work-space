@@ -1,0 +1,178 @@
+.ws-ds {
+  --ws-font: "Noto Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ws-space-1: 4px;
+  --ws-space-2: 8px;
+  --ws-space-3: 12px;
+  --ws-space-4: 16px;
+  --ws-space-5: 24px;
+  --ws-space-6: 32px;
+  --ws-space-7: 40px;
+  --ws-space-8: 48px;
+  --ws-radius-sm: 6px;
+  --ws-radius-md: 8px;
+  --ws-text-xs: 12px;
+  --ws-text-sm: 13px;
+  --ws-text-md: 14px;
+  --ws-text-lg: 16px;
+  --ws-text-xl: 20px;
+  --ws-text-2xl: 28px;
+  --ws-leading: 1.45;
+  --ws-weight-regular: 400;
+  --ws-weight-medium: 500;
+  --ws-weight-semibold: 600;
+  --ws-motion-fast: 120ms;
+  --ws-motion: 160ms;
+  --ws-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ws-control-h: 32px;
+  color-scheme: light;
+  --ws-bg: #f7f4ee;
+  --ws-bg-elevated: #fffdf9;
+  --ws-bg-subtle: #efe8dc;
+  --ws-bg-muted: #e6dfd2;
+  --ws-text: #1c1916;
+  --ws-text-secondary: #5f574e;
+  --ws-text-tertiary: #7d756b;
+  --ws-border: rgba(28, 25, 22, 0.1);
+  --ws-border-strong: rgba(28, 25, 22, 0.18);
+  --ws-accent: #1c1916;
+  --ws-accent-hover: #000000;
+  --ws-accent-subtle: #ebe4d8;
+  --ws-on-accent: #f7f4ee;
+  --ws-success: #3d5c16;
+  --ws-success-bg: #e7f0d6;
+  --ws-warning: #8a3d1c;
+  --ws-warning-bg: #f6e7dc;
+  --ws-danger: #8f2d2d;
+  --ws-danger-bg: #f8e4e4;
+  --ws-danger-fill: #8f2d2d;
+  --ws-danger-hover: #742424;
+  --ws-neutral: #5f574e;
+  --ws-neutral-bg: #ebe4d8;
+  --ws-shadow: 0 1px 2px rgba(48, 34, 16, 0.05);
+  --ws-overlay: rgba(28, 25, 22, 0.4);
+  --ws-focus: #1c1916;
+}
+
+html[data-design="stripe"] .ws-ds {
+  background: var(--ws-bg);
+  padding: var(--ws-space-6);
+  border-radius: var(--ws-radius-md);
+  font-family: var(--ws-font);
+  font-size: var(--ws-text-md);
+  line-height: var(--ws-leading);
+  color: var(--ws-text);
+}
+
+html[data-design="stripe"] .ws-ds p,
+html[data-design="stripe"] .ws-ds strong {
+  color: var(--ws-text);
+}
+
+html[data-design="stripe"] .ws-ds p {
+  margin: var(--ws-space-2) 0;
+}
+
+html[data-design="stripe"] .ws-ds .ws-select,
+html[data-design="stripe"] .ws-ds option {
+  background: var(--ws-bg-elevated);
+  color: var(--ws-text);
+}
+
+
+html[data-design="classic"][data-scheme="dark"] .ws-ds {
+  color-scheme: dark;
+  --ws-bg: #1a1714;
+  --ws-bg-elevated: #24201c;
+  --ws-bg-subtle: #2c2823;
+  --ws-bg-muted: #34302a;
+  --ws-text: #f6f1e8;
+  --ws-text-secondary: #c9c0b4;
+  --ws-text-tertiary: #a79d90;
+  --ws-border: rgba(246, 241, 232, 0.1);
+  --ws-border-strong: rgba(246, 241, 232, 0.18);
+  --ws-accent: #f6f1e8;
+  --ws-accent-hover: #ffffff;
+  --ws-accent-subtle: #34302a;
+  --ws-on-accent: #1a1714;
+  --ws-success: #c5dd9a;
+  --ws-success-bg: #2a3320;
+  --ws-warning: #f0c2a8;
+  --ws-warning-bg: #3a2a22;
+  --ws-danger: #f0b4b4;
+  --ws-danger-bg: #3a2424;
+  --ws-danger-fill: #a33b3b;
+  --ws-danger-hover: #c45656;
+  --ws-neutral: #c9c0b4;
+  --ws-neutral-bg: #34302a;
+  --ws-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --ws-overlay: rgba(0, 0, 0, 0.55);
+  --ws-focus: #f6f1e8;
+}
+
+html[data-design="stripe"][data-scheme="light"] .ws-ds,
+html[data-design="stripe"]:not([data-scheme]) .ws-ds {
+  color-scheme: light;
+  --ws-bg: #f6f9fc;
+  --ws-bg-elevated: #ffffff;
+  --ws-bg-subtle: #f6f8fb;
+  --ws-bg-muted: #eef2f6;
+  --ws-text: #0a2540;
+  --ws-text-secondary: #425466;
+  --ws-text-tertiary: #5e6c7b;
+  --ws-border: #e3e8ee;
+  --ws-border-strong: #cfd7df;
+  --ws-accent: #635bff;
+  --ws-accent-hover: #5147e5;
+  --ws-accent-subtle: #f2f1ff;
+  --ws-on-accent: #ffffff;
+  --ws-success: #0d6b45;
+  --ws-success-bg: #e6f6ee;
+  --ws-warning: #8a5a00;
+  --ws-warning-bg: #fdf4d8;
+  --ws-danger: #a11d3a;
+  --ws-danger-bg: #fdecee;
+  --ws-danger-fill: #a11d3a;
+  --ws-danger-hover: #881832;
+  --ws-neutral: #3c4257;
+  --ws-neutral-bg: #eef1f5;
+  --ws-shadow: 0 1px 1px rgba(10, 37, 64, 0.04), 0 2px 5px rgba(10, 37, 64, 0.04);
+  --ws-overlay: rgba(10, 37, 64, 0.42);
+  --ws-focus: #635bff;
+}
+
+html[data-design="stripe"][data-scheme="dark"] .ws-ds {
+  color-scheme: dark;
+  --ws-bg: #0b1220;
+  --ws-bg-elevated: #121a2b;
+  --ws-bg-subtle: #172033;
+  --ws-bg-muted: #1e2940;
+  --ws-text: #f6f9fc;
+  --ws-text-secondary: #c1c9d2;
+  --ws-text-tertiary: #9aa6b4;
+  --ws-border: rgba(246, 249, 252, 0.1);
+  --ws-border-strong: rgba(246, 249, 252, 0.18);
+  --ws-accent: #7a73ff;
+  --ws-accent-hover: #918bff;
+  --ws-accent-subtle: #221f4a;
+  --ws-on-accent: #0b1220;
+  --ws-success: #8ed7b5;
+  --ws-success-bg: #163328;
+  --ws-warning: #f0d48a;
+  --ws-warning-bg: #332a14;
+  --ws-danger: #f3b4c0;
+  --ws-danger-bg: #3a1c26;
+  --ws-danger-fill: #c43b55;
+  --ws-danger-hover: #d4566c;
+  --ws-neutral: #c1c9d2;
+  --ws-neutral-bg: #1e2940;
+  --ws-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --ws-overlay: rgba(0, 0, 0, 0.58);
+  --ws-focus: #7a73ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-ds {
+    --ws-motion-fast: 0ms;
+    --ws-motion: 0ms;
+  }
+}

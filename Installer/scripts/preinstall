@@ -1,0 +1,7 @@
+#!/bin/sh
+# Do not terminate an app with unsaved edits; never touch its data or credentials.
+if /usr/bin/pgrep -x WorkPlatform >/dev/null 2>&1; then
+    /bin/echo 'Закройте Work Space через ⌘Q и повторите установку. Это необходимо для сохранения ваших изменений.' >&2
+    exit 1
+fi
+exit 0

@@ -1,0 +1,128 @@
+[
+  {
+    "key": "telegram",
+    "input": "https://web.telegram.org/a/#12345",
+    "output": "https://web.telegram.org/a/#12345",
+    "valid": true
+  },
+  {
+    "key": "telegram",
+    "input": "https://web.telegram.org/k/#-10012345",
+    "output": "https://web.telegram.org/k/#-10012345",
+    "valid": true
+  },
+  {
+    "key": "telegram",
+    "input": "https://web.telegram.org/a/#@candidate_test",
+    "output": "https://web.telegram.org/a/#@candidate_test",
+    "valid": true
+  },
+  {
+    "key": "max",
+    "input": "https://web.max.ru/chats/12345",
+    "output": "https://web.max.ru/chats/12345",
+    "valid": true
+  },
+  {
+    "key": "max",
+    "input": "https://web.max.ru/#/chat/12345",
+    "output": "https://web.max.ru/#/chat/12345",
+    "valid": true
+  },
+  {
+    "key": "whatsapp",
+    "input": "https://web.whatsapp.com/send?phone=79991234567",
+    "output": "https://web.whatsapp.com/send?phone=79991234567",
+    "valid": true
+  },
+  {
+    "key": "telegram",
+    "input": "https://web.telegram.org/a/",
+    "valid": false
+  },
+  {
+    "key": "telegram",
+    "input": "javascript:alert(1)",
+    "valid": false
+  },
+  {
+    "key": "telegram",
+    "input": "https://web.telegram.org.evil.test/a/#123",
+    "valid": false
+  },
+  {
+    "key": "telegram",
+    "input": "https://web.telegram.org/a/#123?text=hello",
+    "valid": false
+  },
+  {
+    "key": "telegram",
+    "input": "https://user@web.telegram.org/a/#123",
+    "valid": false
+  },
+  {
+    "key": "telegram",
+    "input": "https://web.telegram.org:444/a/#123",
+    "valid": false
+  },
+  {
+    "key": "telegram",
+    "input": "https://web.telegram.org/a/?redirect=evil#123",
+    "valid": false
+  },
+  {
+    "key": "telegram",
+    "input": "https://web.telegram.org/a/#auth",
+    "valid": false
+  },
+  {
+    "key": "max",
+    "input": "https://web.max.ru/",
+    "valid": false
+  },
+  {
+    "key": "max",
+    "input": "https://web.max.ru/login/12345",
+    "valid": false
+  },
+  {
+    "key": "max",
+    "input": "https://web.max.ru/chats/123?token=secret",
+    "valid": false
+  },
+  {
+    "key": "max",
+    "input": "https://web.max.ru/#/auth/123",
+    "valid": false
+  },
+  {
+    "key": "max",
+    "input": "https://web.max.ru/#/chat/123?draft=secret",
+    "valid": false
+  },
+  {
+    "key": "whatsapp",
+    "input": "https://web.whatsapp.com/",
+    "valid": false
+  },
+  {
+    "key": "whatsapp",
+    "input": "https://web.whatsapp.com/send?phone=79991234567&text=hello",
+    "valid": false
+  },
+  {
+    "key": "whatsapp",
+    "input": "https://web.whatsapp.com/send?phone=79991234567&phone=79997654321",
+    "valid": false
+  },
+  {
+    "key": "whatsapp",
+    "input": "https://web.whatsapp.com/send?phone=0000000",
+    "valid": false
+  },
+  {
+    "key": "whatsapp",
+    "input": "https://web.telegram.org/a/#123",
+    "valid": false
+  }
+]

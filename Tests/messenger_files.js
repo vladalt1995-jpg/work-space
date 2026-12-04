@@ -1,0 +1,14 @@
+const check=(ok,text)=>{if(!ok)throw Error(text)};
+let handler,sent=[];
+const fakeWindow={addEventListener:(name,fn)=>{if(name==='dragstart')handler=fn},webkit:{messageHandlers:{messengerFiles:{postMessage:x=>sent.push(x)}}}};
+new Function('window','location','fetch',messengerFilesSource)(fakeWindow,{hostname:'web.telegram.org'},async()=>({ok:true,headers:{get:()=> 'image/png'}}));
+const drag=(target,trusted=true,value='')=>{let prevented=false;handler({isTrusted:trusted,target,dataTransfer:{getData:()=>value},preventDefault(){prevented=true}});return prevented};
+document.body.innerHTML='<a id="file" download="one.pdf" href="https://web.telegram.org/original">File</a><img id="thumb" src="data:image/png;base64,AA==">';
+check(!drag(document.querySelector('#file'),false)&&!sent.length,'synthetic drag allowed');
+check(drag(document.querySelector('#file'))&&sent[0].items[0].name==='one.pdf','download anchor not exported');
+sent=[];check(!drag(document.querySelector('#thumb'))&&!sent.length,'native image drag was blocked');
+document.body.innerHTML='<div aria-selected="true"><a id="one" download="one.pdf" href="https://web.telegram.org/one">One</a></div><div aria-selected="true"><a download="two.pdf" href="https://web.telegram.org/two">Two</a></div>';
+sent=[];drag(document.querySelector('#one'));check(sent[0].items.length===2,'multi attachment drag');
+sent=[];const node=document.createElement('div');document.body.append(node);drag(node,true,'application/pdf:report.pdf:blob:https://web.telegram.org/123');check(sent[0].items[0].url==='blob:https://web.telegram.org/123','client-provided DownloadURL lost');
+sent=[];const plain=document.createElement('img');plain.src=URL.createObjectURL(new Blob(['test'],{type:'image/png'}));document.body.append(plain);check(drag(plain),'image outside known viewer did not start drag');await new Promise(r=>setTimeout(r,0));check(sent[0]?.items?.[0]?.url===plain.src,'unknown viewer image cancelled');URL.revokeObjectURL(plain.src);
+return 'PASS: messenger attachment adapters, trusted-gesture boundary, original download names, multi-selection, DownloadURL and thumbnail fallback';
