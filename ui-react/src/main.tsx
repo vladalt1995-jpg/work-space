@@ -23,6 +23,7 @@ import { SheetsScreen } from "./islands/sheets-screen";
 import { ScriptsScreen } from "./islands/scripts-screen";
 import { StatsScreen } from "./islands/stats-screen";
 import { SettingsScreen } from "./islands/settings-screen";
+import { LeadsScreen } from "./islands/leads-screen";
 import { placeGalleryHost, placeGridsHost, placeUpdateHost } from "./island/mount";
 import { DesignSettings, Island } from "./stripe/gate";
 import { StripeChat, StripeCloud, StripeDocumentsCard, StripeDocumentsSettings, StripeScripts, StripeUpdates } from "./stripe/screens";
@@ -124,6 +125,12 @@ function paint(): void {
     settings.dataset.react = "1";
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) settings.dataset.reduce = "1";
     show(settings, <Island classic={null} stripe={<SettingsScreen />} />);
+  }
+  const leads = document.getElementById("ws-leads-root");
+  if (leads && !leads.dataset.react) {
+    leads.dataset.react = "1";
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) leads.dataset.reduce = "1";
+    show(leads, <Island classic={null} stripe={<LeadsScreen />} />);
   }
 }
 
