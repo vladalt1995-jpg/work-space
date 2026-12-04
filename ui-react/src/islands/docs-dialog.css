@@ -1,0 +1,51 @@
+html[data-design="stripe"] dialog.contract-doc-dialog {
+  background: #f6f9fc;
+  color: #0a2540;
+  border: 1px solid #e3e8ee;
+  border-radius: 12px;
+  box-shadow: 0 16px 48px rgba(10, 37, 64, 0.16);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-design="stripe"] dialog.contract-doc-dialog::backdrop { background: rgba(10, 37, 64, 0.4); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-design="stripe"][data-scheme="dark"] dialog.contract-doc-dialog { background: #1c2b3c; color: #eef3f8; border-color: #41586f; }
+
+html[data-design="stripe"][data-scheme="light"] #ws-docs-root > .ws-ds {
+  --ws-bg: #f6f9fc; --ws-bg-elevated: #ffffff; --ws-bg-muted: #eef2f6;
+  --ws-text: #0a2540; --ws-text-secondary: #425466; --ws-text-tertiary: #697386;
+  --ws-border: #e3e8ee; --ws-border-strong: #cfd7df; --ws-accent: #635bff; --ws-on-accent: #fff;
+  --ws-danger: #9e2146;
+}
+html[data-design="stripe"][data-scheme="dark"] #ws-docs-root > .ws-ds {
+  --ws-bg: #1c2b3c; --ws-bg-elevated: #26384c; --ws-bg-muted: #314760;
+  --ws-text: #eef3f8; --ws-text-secondary: #c5d0dc; --ws-text-tertiary: #a9b8c8;
+  --ws-border: #41586f; --ws-border-strong: #516883; --ws-accent: #7a73ff; --ws-on-accent: #0d1b2a;
+  --ws-danger: #ff8fa3;
+}
+#ws-docs-root { color: var(--ws-text, inherit); font: 13px/1.45 var(--ws-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif); }
+#ws-docs-root > .ws-ds { background: transparent; padding: 0; }
+#ws-docs-root .ws-docs, #ws-docs-root .ws-docs-list, #ws-docs-root .ws-docs-item { display: grid; gap: 12px; }
+#ws-docs-root h2, #ws-docs-root b { margin: 0; color: var(--ws-text); }
+#ws-docs-root h2 { font-size: 20px; font-weight: 600; }
+#ws-docs-root .ds-muted, #ws-docs-root small { margin: 0; color: var(--ws-text-secondary); font-size: 13px; }
+#ws-docs-root .is-bad { color: var(--ws-danger); }
+#ws-docs-root .ws-docs-title, #ws-docs-root .ws-docs-actions, #ws-docs-root .ws-docs-file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+#ws-docs-root .ws-docs-item, #ws-docs-root .ws-docs-note, #ws-docs-root .ws-docs-file {
+  padding: 16px; background: var(--ws-bg-elevated); border: 1px solid var(--ws-border); border-radius: 8px;
+}
+#ws-docs-root label { display: grid; gap: 4px; color: var(--ws-text-secondary); font-size: 12px; }
+#ws-docs-root .ws-docs-check { display: flex; align-items: center; gap: 8px; color: var(--ws-text); font-size: 13px; }
+#ws-docs-root input, #ws-docs-root select, #ws-docs-root button { font: inherit; color: var(--ws-text); }
+#ws-docs-root input:not([type="checkbox"]), #ws-docs-root select {
+  min-height: 32px; padding: 4px 8px; background: var(--ws-bg); border: 1px solid var(--ws-border-strong); border-radius: 6px;
+}
+#ws-docs-root button {
+  min-height: 32px; padding: 4px 10px; background: var(--ws-bg-muted); color: var(--ws-text); border: 1px solid transparent; border-radius: 6px; cursor: pointer;
+}
+#ws-docs-root button:disabled { opacity: 0.45; cursor: default; }
+#ws-docs-root progress { width: 100%; height: 8px; border: 0; border-radius: 99px; overflow: hidden; background: var(--ws-bg-muted); }
+#ws-docs-root progress::-webkit-progress-bar { background: var(--ws-bg-muted); }
+#ws-docs-root progress::-webkit-progress-value { background: var(--ws-accent); }
+#ws-docs-root .ws-docs-files { display: grid; gap: 8px; }
+#ws-docs-root .ws-docs-file div { display: grid; min-width: 0; }
+#ws-docs-root .ws-docs-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

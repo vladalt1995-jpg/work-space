@@ -18,7 +18,7 @@ if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
 
 function hostRequestsCalm(): boolean {
   if (typeof document === "undefined") return false;
-  const roots = ["ws-today-root", "ws-cands-root", "ws-fot-root", "ws-tasks-root", "ws-staff-root", "ws-sheets-root", "ws-scripts-root", "ws-stats-root", "ws-leads-root"];
+  const roots = ["ws-today-root", "ws-cands-root", "ws-fot-root", "ws-tasks-root", "ws-staff-root", "ws-sheets-root", "ws-scripts-root", "ws-stats-root", "ws-leads-root", "ws-docs-root"];
   if (roots.some((id) => document.getElementById(id)?.dataset.reduce === "1")) return true;
   return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
