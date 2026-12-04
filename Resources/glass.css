@@ -104,8 +104,8 @@ html[data-design="stripe"][data-scheme="light"] .brand .logo{background:#f6f9fc;
 html[data-design="stripe"][data-scheme="light"] nav button{color:#425466}
 html[data-design="stripe"][data-scheme="light"] nav button.on,html[data-design="stripe"][data-scheme="light"] nav button:hover{background:#eef2f6;border-color:transparent;color:#0a2540;box-shadow:none}
 
-/* Candidate card only. Classic glass-profile rules above stay as they are. */
-html[data-design="stripe"] #cdlg{
+/* Candidate and staff cards. Classic glass-profile rules above stay as they are. */
+html[data-design="stripe"] :is(#cdlg,#sdlg){
   color-scheme:light;
   --ws-bg:#f6f9fc;
   --ws-bg-elevated:#ffffff;
@@ -132,7 +132,7 @@ html[data-design="stripe"] #cdlg{
   -webkit-backdrop-filter:none;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
-html[data-design="stripe"][data-scheme="dark"] #cdlg{
+html[data-design="stripe"][data-scheme="dark"] :is(#cdlg,#sdlg){
   color-scheme:dark;
   --ws-bg:#1c2b3c;
   --ws-bg-elevated:#26384c;
@@ -151,95 +151,95 @@ html[data-design="stripe"][data-scheme="dark"] #cdlg{
   --ws-shadow:0 1px 2px rgba(8,16,28,.28),0 10px 24px rgba(8,16,28,.16);
   --ws-focus:#7a73ff;
 }
-html[data-design="stripe"] #cdlg::backdrop{background:rgba(10,37,64,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
-html[data-design="stripe"] #cdlg .cdb{padding:24px;gap:16px;color:var(--ws-text)}
-html[data-design="stripe"] #cdlg .glass-profile-title{
+html[data-design="stripe"] :is(#cdlg,#sdlg)::backdrop{background:rgba(10,37,64,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"] :is(#cdlg,#sdlg) .cdb{padding:24px;gap:16px;color:var(--ws-text)}
+html[data-design="stripe"] :is(#cdlg,#sdlg) .glass-profile-title{
   background:var(--ws-bg);
   border-bottom:1px solid var(--ws-border);
   margin-top:0;
   padding:4px 0 16px;
 }
-html[data-design="stripe"] #cdlg .glass-avatar{
+html[data-design="stripe"] :is(#cdlg,#sdlg) .glass-avatar{
   width:36px;height:36px;border-radius:8px;border:1px solid var(--ws-border);
   background:var(--ws-bg-muted);color:var(--ws-text);font-size:13px;font-weight:600;
 }
-html[data-design="stripe"] #cdlg .glass-profile-title .cdn{
+html[data-design="stripe"] :is(#cdlg,#sdlg) .glass-profile-title .cdn{
   color:var(--ws-text)!important;font-size:20px;font-weight:600;letter-spacing:-.3px;border-radius:6px;
 }
-html[data-design="stripe"] #cdlg .glass-profile-title .cdn:hover,
-html[data-design="stripe"] #cdlg .glass-profile-title .cdn:focus{
+html[data-design="stripe"] :is(#cdlg,#sdlg) .glass-profile-title .cdn:hover,
+html[data-design="stripe"] :is(#cdlg,#sdlg) .glass-profile-title .cdn:focus{
   background:var(--ws-bg-muted)!important;border:1px solid var(--ws-border)!important;
 }
-html[data-design="stripe"] #cdlg .glass-profile-nav{gap:8px;padding-bottom:0}
-html[data-design="stripe"] #cdlg .glass-profile-nav button{
+html[data-design="stripe"] :is(#cdlg,#sdlg) .glass-profile-nav{gap:8px;padding-bottom:0}
+html[data-design="stripe"] :is(#cdlg,#sdlg) .glass-profile-nav button{
   font-size:12px;border-radius:6px;padding:6px 10px;
   background:var(--ws-bg-elevated);color:var(--ws-text-secondary);border:1px solid var(--ws-border);
 }
-html[data-design="stripe"] #cdlg .mu{color:var(--ws-text-tertiary)}
-html[data-design="stripe"] #cdlg .steps{
+html[data-design="stripe"] :is(#cdlg,#sdlg) .mu{color:var(--ws-text-tertiary)}
+html[data-design="stripe"] :is(#cdlg,#sdlg) .steps{
   background:var(--ws-bg-subtle);border:1px solid var(--ws-border);border-radius:8px;padding:8px;gap:6px;
 }
-html[data-design="stripe"] #cdlg .step{
+html[data-design="stripe"] :is(#cdlg,#sdlg) .step{
   background:transparent;color:var(--ws-text-secondary);border:1px solid transparent;border-radius:6px;
   font-size:12px;padding:6px 10px;box-shadow:none;
 }
-html[data-design="stripe"] #cdlg .step.past{color:var(--ws-text-secondary);background:transparent;border-color:var(--ws-border)}
-html[data-design="stripe"] #cdlg .step.on{
+html[data-design="stripe"] :is(#cdlg,#sdlg) .step.past{color:var(--ws-text-secondary);background:transparent;border-color:var(--ws-border)}
+html[data-design="stripe"] :is(#cdlg,#sdlg) .step.on{
   background:var(--ws-accent-subtle);color:var(--ws-text);border-color:transparent;box-shadow:none;font-weight:600;
 }
-html[data-design="stripe"] #cdlg .cgrid,
-html[data-design="stripe"] #cdlg .cdb > label,
-html[data-design="stripe"] #cdlg .cdb > div:has(> h2),
-html[data-design="stripe"] #cdlg .cdb section:not(.glass-profile-nav),
-html[data-design="stripe"] #cdlg .native-person{
+html[data-design="stripe"] :is(#cdlg,#sdlg) .cgrid,
+html[data-design="stripe"] :is(#cdlg,#sdlg) .cdb > label,
+html[data-design="stripe"] :is(#cdlg,#sdlg) .cdb > div:has(> h2),
+html[data-design="stripe"] :is(#cdlg,#sdlg) .cdb section:not(.glass-profile-nav),
+html[data-design="stripe"] :is(#cdlg,#sdlg) .native-person{
   background:var(--ws-bg-elevated);border:1px solid var(--ws-border);border-radius:8px;
   padding:16px;box-shadow:var(--ws-shadow);gap:12px;
 }
-html[data-design="stripe"] #cdlg .cgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
-html[data-design="stripe"] #cdlg h2{margin:0 0 8px;color:var(--ws-text);font-size:14px;font-weight:600}
-html[data-design="stripe"] #cdlg label{gap:6px;font-size:12px;font-weight:500;line-height:1.4;color:var(--ws-text-secondary)}
-html[data-design="stripe"] #cdlg label.ck{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--ws-text);font-weight:400}
-html[data-design="stripe"] #cdlg input:not([type=checkbox]):not(.cdn),
-html[data-design="stripe"] #cdlg select,
-html[data-design="stripe"] #cdlg textarea{
+html[data-design="stripe"] :is(#cdlg,#sdlg) .cgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+html[data-design="stripe"] :is(#cdlg,#sdlg) h2{margin:0 0 8px;color:var(--ws-text);font-size:14px;font-weight:600}
+html[data-design="stripe"] :is(#cdlg,#sdlg) label{gap:6px;font-size:12px;font-weight:500;line-height:1.4;color:var(--ws-text-secondary)}
+html[data-design="stripe"] :is(#cdlg,#sdlg) label.ck{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--ws-text);font-weight:400}
+html[data-design="stripe"] :is(#cdlg,#sdlg) input:not([type=checkbox]):not(.cdn),
+html[data-design="stripe"] :is(#cdlg,#sdlg) select,
+html[data-design="stripe"] :is(#cdlg,#sdlg) textarea{
   width:100%;min-height:32px;padding:6px 12px;border-radius:6px;
   border:1px solid var(--ws-border-strong);background:var(--ws-bg);color:var(--ws-text);
   font-size:14px;line-height:1.4;box-shadow:none;
 }
-html[data-design="stripe"] #cdlg textarea{min-height:88px}
-html[data-design="stripe"] #cdlg input::placeholder,
-html[data-design="stripe"] #cdlg textarea::placeholder{color:var(--ws-text-tertiary)}
-html[data-design="stripe"] #cdlg input:not([type=checkbox]):hover,
-html[data-design="stripe"] #cdlg select:hover,
-html[data-design="stripe"] #cdlg textarea:hover{border-color:var(--ws-text-tertiary)}
-html[data-design="stripe"] #cdlg input:focus,
-html[data-design="stripe"] #cdlg select:focus,
-html[data-design="stripe"] #cdlg textarea:focus{
+html[data-design="stripe"] :is(#cdlg,#sdlg) textarea{min-height:88px}
+html[data-design="stripe"] :is(#cdlg,#sdlg) input::placeholder,
+html[data-design="stripe"] :is(#cdlg,#sdlg) textarea::placeholder{color:var(--ws-text-tertiary)}
+html[data-design="stripe"] :is(#cdlg,#sdlg) input:not([type=checkbox]):hover,
+html[data-design="stripe"] :is(#cdlg,#sdlg) select:hover,
+html[data-design="stripe"] :is(#cdlg,#sdlg) textarea:hover{border-color:var(--ws-text-tertiary)}
+html[data-design="stripe"] :is(#cdlg,#sdlg) input:focus,
+html[data-design="stripe"] :is(#cdlg,#sdlg) select:focus,
+html[data-design="stripe"] :is(#cdlg,#sdlg) textarea:focus{
   border-color:var(--ws-accent);outline:none;
   box-shadow:0 0 0 3px color-mix(in srgb,var(--ws-accent) 18%,transparent);
 }
-html[data-design="stripe"] #cdlg select{
+html[data-design="stripe"] :is(#cdlg,#sdlg) select{
   appearance:none;-webkit-appearance:none;padding-right:32px;
   background-color:var(--ws-bg);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4 3 3 3-3' fill='none' stroke='%23697386' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 10px center;
 }
-html[data-design="stripe"][data-scheme="dark"] #cdlg select{
+html[data-design="stripe"][data-scheme="dark"] :is(#cdlg,#sdlg) select{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4 3 3 3-3' fill='none' stroke='%23c5d0dc' stroke-width='1.5'/%3E%3C/svg%3E");
 }
-html[data-design="stripe"] #cdlg option{background:var(--ws-bg-elevated);color:var(--ws-text)}
-html[data-design="stripe"] #cdlg input[type=checkbox]{width:16px;height:16px;accent-color:var(--ws-accent);background:var(--ws-bg-elevated)}
-html[data-design="stripe"] #cdlg button.b{
+html[data-design="stripe"] :is(#cdlg,#sdlg) option{background:var(--ws-bg-elevated);color:var(--ws-text)}
+html[data-design="stripe"] :is(#cdlg,#sdlg) input[type=checkbox]{width:16px;height:16px;accent-color:var(--ws-accent);background:var(--ws-bg-elevated)}
+html[data-design="stripe"] :is(#cdlg,#sdlg) button.b{
   background:var(--ws-accent);color:var(--ws-on-accent);border:0;border-radius:6px;box-shadow:none;font-weight:600;
 }
-html[data-design="stripe"] #cdlg button.b:hover{background:var(--ws-accent-hover);filter:none}
-html[data-design="stripe"] #cdlg button.g{
+html[data-design="stripe"] :is(#cdlg,#sdlg) button.b:hover{background:var(--ws-accent-hover);filter:none}
+html[data-design="stripe"] :is(#cdlg,#sdlg) button.g{
   background:var(--ws-bg-elevated);color:var(--ws-text);border:1px solid var(--ws-border-strong);border-radius:6px;box-shadow:none;
 }
-html[data-design="stripe"] #cdlg button.g:hover{background:var(--ws-bg-muted)}
-html[data-design="stripe"] #cdlg [data-cdel]{color:var(--ws-danger)!important;background:transparent;border-color:transparent}
-html[data-design="stripe"] #cdlg .tl{color:var(--ws-text);font-size:13px;line-height:1.6}
-html[data-design="stripe"] #cdlg [data-react-island="chat-column"] > .ws-ds{
+html[data-design="stripe"] :is(#cdlg,#sdlg) button.g:hover{background:var(--ws-bg-muted)}
+html[data-design="stripe"] :is(#cdlg,#sdlg) :is([data-cdel],[data-sdel2]){color:var(--ws-danger)!important;background:transparent;border-color:transparent}
+html[data-design="stripe"] :is(#cdlg,#sdlg) .tl{color:var(--ws-text);font-size:13px;line-height:1.6}
+html[data-design="stripe"] :is(#cdlg,#sdlg) [data-react-island="chat-column"] > .ws-ds{
   background:transparent;padding:0;border-radius:0;
   --ws-bg:inherit;--ws-bg-elevated:inherit;--ws-bg-subtle:inherit;--ws-bg-muted:inherit;
   --ws-text:inherit;--ws-text-secondary:inherit;--ws-text-tertiary:inherit;
