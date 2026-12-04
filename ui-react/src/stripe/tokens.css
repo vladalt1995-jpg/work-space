@@ -51,6 +51,13 @@
   --ws-shadow: 0 1px 2px rgba(48, 34, 16, 0.05);
   --ws-overlay: rgba(28, 25, 22, 0.4);
   --ws-focus: #1c1916;
+  --ws-numeric: tabular-nums;
+  --ws-chart-1: #635bff;
+  --ws-chart-2: #0a2540;
+  --ws-chart-3: #0e6245;
+  --ws-chart-4: #9a3412;
+  --ws-chart-5: #df1b41;
+  --ws-chart-grid: #e3e8ee;
 }
 
 html[data-design="stripe"] .ws-ds {
@@ -112,62 +119,76 @@ html[data-design="classic"][data-scheme="dark"] .ws-ds {
 html[data-design="stripe"][data-scheme="light"] .ws-ds,
 html[data-design="stripe"]:not([data-scheme]) .ws-ds {
   color-scheme: light;
+  --ws-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --ws-bg: #f6f9fc;
   --ws-bg-elevated: #ffffff;
-  --ws-bg-subtle: #f6f8fb;
+  --ws-bg-subtle: #f6f9fc;
   --ws-bg-muted: #eef2f6;
   --ws-text: #0a2540;
   --ws-text-secondary: #425466;
-  --ws-text-tertiary: #5e6c7b;
+  --ws-text-tertiary: #697386;
   --ws-border: #e3e8ee;
   --ws-border-strong: #cfd7df;
   --ws-accent: #635bff;
   --ws-accent-hover: #5147e5;
-  --ws-accent-subtle: #f2f1ff;
+  --ws-accent-subtle: #f0efff;
   --ws-on-accent: #ffffff;
-  --ws-success: #0d6b45;
-  --ws-success-bg: #e6f6ee;
-  --ws-warning: #8a5a00;
-  --ws-warning-bg: #fdf4d8;
-  --ws-danger: #a11d3a;
+  --ws-success: #0e6245;
+  --ws-success-bg: #e8f7ef;
+  --ws-warning: #9a3412;
+  --ws-warning-bg: #fff4e5;
+  --ws-danger: #9e2146;
   --ws-danger-bg: #fdecee;
-  --ws-danger-fill: #a11d3a;
-  --ws-danger-hover: #881832;
+  --ws-danger-fill: #df1b41;
+  --ws-danger-hover: #b71434;
   --ws-neutral: #3c4257;
-  --ws-neutral-bg: #eef1f5;
-  --ws-shadow: 0 1px 1px rgba(10, 37, 64, 0.04), 0 2px 5px rgba(10, 37, 64, 0.04);
-  --ws-overlay: rgba(10, 37, 64, 0.42);
+  --ws-neutral-bg: #eef1f6;
+  --ws-shadow: 0 1px 1px rgba(50, 50, 93, 0.04);
+  --ws-overlay: rgba(10, 37, 64, 0.45);
   --ws-focus: #635bff;
+  --ws-chart-1: #635bff;
+  --ws-chart-2: #0a2540;
+  --ws-chart-3: #0e6245;
+  --ws-chart-4: #9a3412;
+  --ws-chart-5: #df1b41;
+  --ws-chart-grid: #e3e8ee;
 }
 
 html[data-design="stripe"][data-scheme="dark"] .ws-ds {
   color-scheme: dark;
-  --ws-bg: #0b1220;
-  --ws-bg-elevated: #121a2b;
-  --ws-bg-subtle: #172033;
-  --ws-bg-muted: #1e2940;
+  --ws-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ws-bg: #0a1628;
+  --ws-bg-elevated: #122033;
+  --ws-bg-subtle: #16263b;
+  --ws-bg-muted: #1c2e48;
   --ws-text: #f6f9fc;
   --ws-text-secondary: #c1c9d2;
-  --ws-text-tertiary: #9aa6b4;
-  --ws-border: rgba(246, 249, 252, 0.1);
-  --ws-border-strong: rgba(246, 249, 252, 0.18);
+  --ws-text-tertiary: #8b9aab;
+  --ws-border: #24344a;
+  --ws-border-strong: #33475e;
   --ws-accent: #7a73ff;
   --ws-accent-hover: #918bff;
   --ws-accent-subtle: #221f4a;
-  --ws-on-accent: #0b1220;
-  --ws-success: #8ed7b5;
-  --ws-success-bg: #163328;
-  --ws-warning: #f0d48a;
-  --ws-warning-bg: #332a14;
-  --ws-danger: #f3b4c0;
-  --ws-danger-bg: #3a1c26;
-  --ws-danger-fill: #c43b55;
-  --ws-danger-hover: #d4566c;
+  --ws-on-accent: #ffffff;
+  --ws-success: #7dcea0;
+  --ws-success-bg: #123528;
+  --ws-warning: #f0c36a;
+  --ws-warning-bg: #3a2c12;
+  --ws-danger: #ff8fa3;
+  --ws-danger-bg: #3a1c28;
+  --ws-danger-fill: #df1b41;
+  --ws-danger-hover: #f04460;
   --ws-neutral: #c1c9d2;
-  --ws-neutral-bg: #1e2940;
-  --ws-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --ws-overlay: rgba(0, 0, 0, 0.58);
+  --ws-neutral-bg: #1c2e48;
+  --ws-shadow: none;
+  --ws-overlay: rgba(3, 8, 16, 0.62);
   --ws-focus: #7a73ff;
+  --ws-chart-1: #7a73ff;
+  --ws-chart-2: #f6f9fc;
+  --ws-chart-3: #7dcea0;
+  --ws-chart-4: #f0c36a;
+  --ws-chart-5: #ff8fa3;
+  --ws-chart-grid: #24344a;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -175,78 +196,4 @@ html[data-design="stripe"][data-scheme="dark"] .ws-ds {
     --ws-motion-fast: 0ms;
     --ws-motion: 0ms;
   }
-}
-
-/* Warm glass for the candidates and today pilots. Extends --ws-* only inside those roots. */
-html[data-design="stripe"] #ws-cands-root > .ws-ds,
-html[data-design="stripe"] #ws-today-root > .ws-ds {
-  padding: 0;
-  background: transparent;
-  --ws-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ws-numeric: tabular-nums;
-  --ws-radius-lg: 16px;
-  --ws-blur: 15px;
-  --ws-blur-content: 0px;
-  --ws-saturate: 1.1;
-  --ws-highlight: inset 0 1px rgba(255, 255, 255, 0.08);
-  --ws-row: 36px;
-  --ws-chip-h: 22px;
-  --ws-chip-radius: 999px;
-  --ws-focus-width: 2px;
-  --ws-z-sticky: 10;
-  --ws-surface: rgba(41, 40, 39, 0.72);
-  --ws-surface-solid: rgba(52, 49, 47, 0.97);
-  --ws-bg: #48403c;
-  --ws-bg-elevated: rgba(255, 255, 255, 0.05);
-  --ws-bg-subtle: rgba(255, 255, 255, 0.08);
-  --ws-bg-muted: rgba(255, 255, 255, 0.08);
-  --ws-text: #fffaf3;
-  --ws-text-secondary: #e7e0d6;
-  --ws-text-tertiary: #c6bfb5;
-  --ws-border: rgba(255, 255, 255, 0.13);
-  --ws-border-strong: rgba(255, 255, 255, 0.2);
-  --ws-accent: #8cbdfd;
-  --ws-accent-hover: #a7cbff;
-  --ws-accent-subtle: rgba(140, 189, 253, 0.15);
-  --ws-on-accent: #17283f;
-  --ws-success: #b7e7c6;
-  --ws-success-bg: rgba(34, 197, 94, 0.16);
-  --ws-warning: #f3d7a1;
-  --ws-warning-bg: rgba(245, 158, 11, 0.16);
-  --ws-danger: #f5b6b6;
-  --ws-danger-bg: rgba(239, 68, 68, 0.16);
-  --ws-neutral: #c6bfb5;
-  --ws-neutral-bg: rgba(255, 255, 255, 0.08);
-  --ws-shadow: 0 2px 4px rgba(23, 17, 12, 0.18);
-  --ws-focus: #a7cbff;
-}
-
-html[data-design="stripe"][data-scheme="light"] #ws-cands-root > .ws-ds,
-html[data-design="stripe"][data-scheme="light"] #ws-today-root > .ws-ds {
-  --ws-highlight: inset 0 1px #ffffff;
-  --ws-surface: rgba(247, 244, 237, 0.92);
-  --ws-surface-solid: rgba(241, 238, 232, 0.98);
-  --ws-bg: #e4dfd4;
-  --ws-bg-elevated: rgba(255, 255, 255, 0.8);
-  --ws-bg-subtle: rgba(255, 255, 255, 0.6);
-  --ws-bg-muted: rgba(37, 44, 54, 0.06);
-  --ws-text: #252c36;
-  --ws-text-secondary: #48515d;
-  --ws-text-tertiary: #64717e;
-  --ws-border: rgba(86, 93, 107, 0.15);
-  --ws-border-strong: rgba(86, 93, 107, 0.22);
-  --ws-accent: #527eaf;
-  --ws-accent-hover: #3f6894;
-  --ws-accent-subtle: rgba(82, 126, 175, 0.15);
-  --ws-on-accent: #ffffff;
-  --ws-success: #2f6b3a;
-  --ws-success-bg: rgba(34, 197, 94, 0.14);
-  --ws-warning: #8a5a12;
-  --ws-warning-bg: rgba(245, 158, 11, 0.16);
-  --ws-danger: #8f2d2d;
-  --ws-danger-bg: rgba(239, 68, 68, 0.12);
-  --ws-neutral: #64717e;
-  --ws-neutral-bg: rgba(37, 44, 54, 0.06);
-  --ws-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-  --ws-focus: #527eaf;
 }

@@ -38,6 +38,8 @@ describe("today and card", () => {
     await act(async () => { createRoot(root).render(<TodayScreen />); });
     expect(root.textContent).toContain("Позвонить и связаться");
     expect(root.textContent).toContain("Анна");
+    expect(root.querySelector(".ws-chart")).not.toBeNull();
+    expect(root.textContent).toContain("Воронка сейчас");
     const contacted = [...root.querySelectorAll("button")].find((button) => button.textContent === "Связались");
     await act(async () => { contacted?.click(); });
     expect(ops).toEqual(["c1:contacted"]);
@@ -67,5 +69,7 @@ describe("today and card", () => {
     await act(async () => { createRoot(stripe).render(<Island classic={null} stripe={<TodayScreen />} />); });
     expect(stripe.textContent).toContain("Позвонить и связаться");
     expect(stripe.textContent).toContain("Кандидаты в работе");
+    expect(stripe.textContent).toContain("Новые за 14 дней");
+    expect(stripe.textContent).toContain("Воронка сейчас");
   });
 });
