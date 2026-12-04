@@ -15,6 +15,7 @@ import { DocumentsCard, DocumentsSettings } from "./islands/documents-island";
 import { ScriptsIsland } from "./islands/scripts-island";
 import { FotRead } from "./islands/fot-read";
 import { TodayScreen } from "./islands/today-screen";
+import { CandidatesScreen } from "./islands/candidates-screen";
 import { placeGalleryHost, placeGridsHost, placeUpdateHost } from "./island/mount";
 import { DesignSettings, Island } from "./stripe/gate";
 import { StripeChat, StripeCloud, StripeDocumentsCard, StripeDocumentsSettings, StripeFot, StripeScripts, StripeToday, StripeUpdates } from "./stripe/screens";
@@ -72,6 +73,12 @@ function paint(): void {
   if (today && !today.dataset.react) {
     today.dataset.react = "1";
     show(today, <Island classic={<TodayScreen />} stripe={<StripeToday />} />);
+  }
+  const candidates = document.getElementById("ws-cands-root");
+  if (candidates && !candidates.dataset.react) {
+    candidates.dataset.react = "1";
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) candidates.dataset.reduce = "1";
+    show(candidates, <CandidatesScreen />);
   }
 }
 

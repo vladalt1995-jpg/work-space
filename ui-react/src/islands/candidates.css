@@ -1,0 +1,231 @@
+#ws-cands-root {
+  display: grid;
+  gap: var(--ds-space-3, 12px);
+  color: var(--ds-text, var(--tx));
+  font-family: var(--ds-font-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: var(--ds-font-size-md, 13px);
+  line-height: var(--ds-leading, 1.45);
+}
+
+#ws-cands-root .ds-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ds-gap, 8px);
+}
+
+#ws-cands-root .ds-kpi,
+#ws-cands-root .ds-panel {
+  background: var(--ds-surface, var(--panel));
+  border: 1px solid var(--ds-border-color, var(--line));
+  border-radius: var(--ds-radius-lg, 16px);
+  box-shadow: var(--ds-highlight, none), var(--ds-shadow-soft, none);
+}
+
+#ws-cands-root .ds-kpi {
+  display: grid;
+  gap: 4px;
+  padding: var(--ds-card-padding, 12px);
+  backdrop-filter: blur(var(--ds-blur, 15px)) saturate(var(--ds-saturate, 1.1));
+  -webkit-backdrop-filter: blur(var(--ds-blur, 15px)) saturate(var(--ds-saturate, 1.1));
+}
+
+#ws-cands-root .ds-kpi span,
+#ws-cands-root .ds-muted {
+  color: var(--ds-text-muted, var(--mu));
+  font-size: var(--ds-font-size-sm, 12px);
+}
+
+#ws-cands-root .ds-kpi b {
+  color: var(--ds-text, var(--tx));
+  font-size: var(--ds-kpi-value-size, 22px);
+  font-variant-numeric: var(--ds-numeric, tabular-nums);
+  font-weight: 550;
+  letter-spacing: -0.4px;
+}
+
+#ws-cands-root .ds-panel {
+  display: grid;
+  gap: var(--ds-space-3, 12px);
+  padding: var(--ds-card-padding, 12px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#ws-cands-root h2 {
+  margin: 0;
+  color: var(--ds-text, var(--tx));
+  font-size: var(--ds-font-size-lg, 16px);
+  font-weight: 600;
+}
+
+#ws-cands-root .ds-create > summary {
+  cursor: pointer;
+  color: var(--ds-accent, var(--ac));
+  font-weight: 600;
+}
+
+#ws-cands-root .ds-fields,
+#ws-cands-root .ds-tools,
+#ws-cands-root .ds-chips,
+#ws-cands-root .ds-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ds-gap, 8px);
+}
+
+#ws-cands-root label {
+  display: grid;
+  gap: 4px;
+  min-width: 140px;
+  color: var(--ds-text-secondary, var(--tx2));
+  font-size: var(--ds-font-size-sm, 12px);
+}
+
+#ws-cands-root .ds-grow { flex: 1; min-width: 180px; }
+
+#ws-cands-root input,
+#ws-cands-root select,
+#ws-cands-root button {
+  font: inherit;
+  color: var(--ds-text, var(--tx));
+}
+
+#ws-cands-root input,
+#ws-cands-root select {
+  min-height: var(--ds-control-height, 32px);
+  padding: 4px 8px;
+  background: var(--ds-raised, var(--raise));
+  border: 1px solid var(--ds-line-strong, var(--line2));
+  border-radius: var(--ds-radius-md, 12px);
+  backdrop-filter: none;
+}
+
+#ws-cands-root .ds-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--ds-control-height, 32px);
+}
+
+#ws-cands-root button {
+  min-height: var(--ds-control-height, 32px);
+  padding: 4px 10px;
+  background: var(--ds-raised, var(--raise));
+  border: 1px solid var(--ds-line-strong, var(--line2));
+  border-radius: var(--ds-radius-sm, 8px);
+  cursor: pointer;
+}
+
+#ws-cands-root button:hover { background: var(--ds-hover, var(--hover)); }
+#ws-cands-root button.ds-primary {
+  background: var(--ds-accent, var(--ac));
+  color: var(--ds-on-accent, var(--acx));
+  border-color: transparent;
+}
+#ws-cands-root button:disabled { opacity: 0.45; cursor: default; }
+#ws-cands-root button.ds-quiet {
+  min-height: var(--ds-chip-height, 22px);
+  padding: 0 8px;
+  background: transparent;
+  border-color: transparent;
+}
+
+#ws-cands-root .ds-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--ds-chip-height, 22px);
+  padding: 0 var(--ds-chip-pad-x, 8px);
+  border: 1px solid var(--ds-line, var(--line));
+  border-radius: var(--ds-chip-radius, 999px);
+  background: var(--ds-neutral-bg, transparent);
+  color: var(--ds-text, var(--tx));
+  font-size: var(--ds-chip-font, 11px);
+  cursor: pointer;
+}
+
+#ws-cands-root .ds-chip[aria-pressed="true"] {
+  border-color: var(--ds-accent, var(--ac));
+  background: var(--ds-accent-soft, var(--acs));
+}
+
+#ws-cands-root .ds-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ds-accent, var(--ac));
+}
+
+#ws-cands-root .ds-table-wrap {
+  max-height: 70vh;
+  overflow: auto;
+  background: var(--ds-surface, var(--panel));
+  border: 1px solid var(--ds-border-color, var(--line));
+  border-radius: var(--ds-radius-lg, 16px);
+  backdrop-filter: none;
+}
+
+#ws-cands-root table { width: 100%; border-collapse: collapse; background: transparent; }
+#ws-cands-root th,
+#ws-cands-root td {
+  height: var(--ds-table-row-height, 36px);
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--ds-line, var(--line));
+  text-align: left;
+  vertical-align: middle;
+  font-variant-numeric: var(--ds-numeric, tabular-nums);
+}
+#ws-cands-root th {
+  position: sticky;
+  top: 0;
+  z-index: var(--ds-z-sticky, 10);
+  background: var(--ds-surface-solid, var(--panel));
+  color: var(--ds-text-muted, var(--mu));
+  font-size: var(--ds-font-size-sm, 12px);
+  font-weight: 600;
+}
+#ws-cands-root tbody tr:hover td { background: var(--ds-hover, var(--hover)); }
+#ws-cands-root tr[hidden] { display: none; }
+#ws-cands-root .ds-name { font-family: var(--ds-font-ui, sans-serif); font-variant-numeric: normal; }
+#ws-cands-root .ds-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 220px;
+  gap: var(--ds-gap, 8px);
+  overflow: auto;
+  padding-bottom: 8px;
+}
+#ws-cands-root .ds-column {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 8px;
+  background: var(--ds-raised, var(--raise));
+  border: 1px solid var(--ds-line, var(--line));
+  border-radius: var(--ds-radius-md, 12px);
+  backdrop-filter: none;
+}
+#ws-cands-root .ds-card {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  background: var(--ds-surface, var(--panel));
+  border: 1px solid var(--ds-line, var(--line));
+  border-radius: var(--ds-radius-md, 12px);
+}
+#ws-cands-root :focus-visible {
+  outline: var(--ds-focus-width, 2px) solid var(--ds-focus, #a7cbff);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  #ws-cands-root .ds-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ws-cands-root, #ws-cands-root * { scroll-behavior: auto; transition: none; }
+}
+
+#ws-cands-root[data-reduce="1"],
+#ws-cands-root[data-reduce="1"] * { scroll-behavior: auto; transition: none; }
