@@ -88,3 +88,18 @@ html[data-pal=light] #toast{background:#eeebe5f5;color:var(--tx)}
 #app[data-screen=settings] #ws-update-root{order:1}
 #app[data-screen=settings] [data-react-island=documents]{order:3}
 #app[data-screen=settings] #ws-update-root>.ws-ds>.ws-card,#app[data-screen=settings] [data-react-island=documents]>.ws-ds>.ws-card{padding:16px;border-radius:8px;box-shadow:none}
+
+/* Stripe shell only. Classic keeps the frosted wallpaper and sidebar above. */
+html[data-design="stripe"] body{background:#0a1628}
+html[data-design="stripe"] body::before,html[data-design="stripe"] body::after{display:none;filter:none;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"] .app{background:transparent}
+html[data-design="stripe"] .side{background:#122033;border:1px solid #24344a;border-radius:8px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"] .brand .logo{background:#1c2e48;color:#f6f9fc;border-color:#24344a}
+html[data-design="stripe"] nav button{color:#c1c9d2}
+html[data-design="stripe"] nav button.on,html[data-design="stripe"] nav button:hover{background:#1c2e48;border-color:#24344a;color:#f6f9fc;box-shadow:none}
+html[data-design="stripe"] .preview-top{background:#122033;border-bottom-color:#24344a;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"][data-scheme="light"] body{background:#f6f9fc}
+html[data-design="stripe"][data-scheme="light"] .side,html[data-design="stripe"][data-scheme="light"] .preview-top{background:#ffffff;border-color:#e3e8ee;color:#0a2540}
+html[data-design="stripe"][data-scheme="light"] .brand .logo{background:#f6f9fc;color:#0a2540;border-color:#e3e8ee}
+html[data-design="stripe"][data-scheme="light"] nav button{color:#425466}
+html[data-design="stripe"][data-scheme="light"] nav button.on,html[data-design="stripe"][data-scheme="light"] nav button:hover{background:#eef2f6;border-color:transparent;color:#0a2540;box-shadow:none}

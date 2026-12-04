@@ -1,6 +1,20 @@
+html[data-design="stripe"][data-scheme="dark"] #ws-cands-root > .ws-ds {
+  --ws-bg: #101c30;
+  --ws-bg-elevated: #1a2c44;
+  --ws-bg-subtle: #223650;
+  --ws-bg-muted: #2a405c;
+  --ws-border: #314864;
+  --ws-border-strong: #3d5674;
+  --ws-text-secondary: #c9d3de;
+  --ws-text-tertiary: #a8b6c6;
+  --ws-neutral: #c9d3de;
+  --ws-neutral-bg: #2a405c;
+  --ws-shadow: 0 1px 2px rgba(4, 10, 20, 0.35);
+}
+
 #ws-cands-root {
   display: grid;
-  gap: var(--ws-space-3, 12px);
+  gap: var(--ws-space-4, 16px);
   color: var(--ws-text, var(--tx));
   font-family: var(--ws-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
   font-size: var(--ws-text-md, 13px);
@@ -10,7 +24,7 @@
 #ws-cands-root .ds-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--ws-space-2, 8px);
+  gap: var(--ws-space-4, 16px);
 }
 
 #ws-cands-root .ds-kpi,
@@ -23,8 +37,8 @@
 
 #ws-cands-root .ds-kpi {
   display: grid;
-  gap: 4px;
-  padding: var(--ws-space-3, 12px);
+  gap: 6px;
+  padding: var(--ws-space-4, 16px);
 }
 
 #ws-cands-root .ds-kpi span,
@@ -43,8 +57,8 @@
 
 #ws-cands-root .ds-panel {
   display: grid;
-  gap: var(--ws-space-3, 12px);
-  padding: var(--ws-space-3, 12px);
+  gap: var(--ws-space-4, 16px);
+  padding: var(--ws-space-4, 16px);
 }
 
 #ws-cands-root h2 {
@@ -91,9 +105,9 @@
 #ws-cands-root select {
   min-height: var(--ws-control-h, 32px);
   padding: 4px 8px;
-  background: var(--ws-bg-elevated, var(--raise));
-  border: 1px solid var(--ws-border-strong, var(--line2));
-  border-radius: var(--ws-radius-md, 8px);
+  background: var(--ws-bg, var(--raise));
+  border: 1px solid var(--ws-border, var(--line2));
+  border-radius: var(--ws-radius-sm, 6px);
 }
 
 #ws-cands-root .ds-check {
@@ -132,17 +146,18 @@
   gap: 6px;
   min-height: var(--ws-chip-h, 22px);
   padding: 0 var(--ws-space-2, 8px);
-  border: 1px solid var(--ws-border, var(--line));
+  border: 1px solid transparent;
   border-radius: var(--ws-radius-sm, 6px);
-  background: var(--ws-neutral-bg, transparent);
-  color: var(--ws-text, var(--tx));
+  background: var(--ws-bg-muted, transparent);
+  color: var(--ws-text-secondary, var(--tx));
   font-size: var(--ws-text-xs, 11px);
   cursor: pointer;
 }
 
 #ws-cands-root .ds-chip[aria-pressed="true"] {
-  border-color: var(--ws-accent, var(--ac));
+  border-color: transparent;
   background: var(--ws-accent-subtle, var(--acs));
+  color: var(--ws-text, var(--tx));
 }
 
 #ws-cands-root .ds-dot {
@@ -164,7 +179,7 @@
 #ws-cands-root th,
 #ws-cands-root td {
   height: var(--ws-row, 36px);
-  padding: 4px 8px;
+  padding: 6px 10px;
   border-bottom: 1px solid var(--ws-border, var(--line));
   text-align: left;
   vertical-align: middle;
@@ -174,10 +189,10 @@
   position: sticky;
   top: 0;
   z-index: var(--ws-z-sticky, 10);
-  background: var(--ws-bg-elevated);
-  color: var(--ws-text-tertiary, var(--mu));
+  background: var(--ws-bg-subtle, var(--panel));
+  color: var(--ws-text-secondary, var(--mu));
   font-size: var(--ws-text-xs, 12px);
-  font-weight: 600;
+  font-weight: 500;
 }
 #ws-cands-root tbody tr:hover td { background: var(--ws-bg-subtle, var(--hover)); }
 #ws-cands-root tr[hidden] { display: none; }
@@ -195,15 +210,16 @@
   align-content: start;
   gap: 8px;
   padding: 8px;
-  background: var(--ws-bg-elevated, var(--raise));
+  background: var(--ws-bg-subtle, var(--raise));
   border: 1px solid var(--ws-border, var(--line));
   border-radius: var(--ws-radius-md, 8px);
 }
 #ws-cands-root .ds-card {
   display: grid;
-  gap: 4px;
-  padding: 8px;
+  gap: 6px;
+  padding: 10px;
   background: var(--ws-bg-elevated);
+  box-shadow: var(--ws-shadow, none);
   border: 1px solid var(--ws-border, var(--line));
   border-radius: var(--ws-radius-md, 12px);
 }
