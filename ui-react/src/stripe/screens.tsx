@@ -4,11 +4,9 @@ import { Badge } from "./components/Badge";
 import { Button } from "./components/Button";
 import { Card } from "./components/Card";
 import { Metric } from "./components/Metric";
-import { Select } from "./components/Select";
 import { Table } from "./components/Table";
 import { Tabs } from "./components/Tabs";
 import { platform } from "../bridge/platform";
-import type { FotSnapshot } from "../islands/fot-read";
 import type { UpdateState } from "../islands/update-panel";
 import { INSTALL_CONFIRM } from "../islands/update-panel";
 
@@ -36,10 +34,6 @@ type CardSnapshot = {
 type TodayList = "calls" | "exits" | "gaps" | "stale" | "mig";
 
 const forwardLabel: Record<string, string> = { contacted: "Связались", "waiting-docs": "Ждём документ" };
-
-function money(value: number): string {
-  return Number(value).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₽";
-}
 
 function dueTone(person: { k?: number }): BadgeTone {
   if (person.k === 0) return "danger";
@@ -247,91 +241,6 @@ export function StripeToday() {
             ]}
           />
         ) : <p className="ws-copy">У всех работающих мигрантов оформлен договор</p>) : null}
-      </Card>
-    </div>
-  );
-}
-
-export function StripeFot() {
-  const [data, setData] = useState<FotSnapshot | null>(null);
-  const [open, setOpen] = useState(true);
-  useEffect(() => {
-    const load = () => {
-      const read = (window as Window & { workSpaceFotSnapshot?: () => FotSnapshot }).workSpaceFotSnapshot;
-      setData(read?.() || null);
-    };
-    load();
-    window.addEventListener("work-space-screen", load);
-    platform<{ visible?: boolean }>("fotComposition").then((result) => {
-      if (typeof result?.visible === "boolean") setOpen(result.visible);
-    }).catch(() => undefined);
-    return () => window.removeEventListener("work-space-screen", load);
-  }, []);
-  const snapshot = data;
-  const toggle = () => {
-    const visible = !open;
-    setOpen(visible);
-    platform("fotComposition", { visible }).catch(() => undefined);
-  };
-  const estimate = snapshot?.estimate == null ? "нет" : money(snapshot.estimate);
-  return (
-    <div className="ws-page">
-      <header className="ws-page-head">
-        <div>
-          <h1>ФОТ</h1>
-          <p>Только чтение. Оценка в базу не записывается.</p>
-        </div>
-      </header>
-      <div className="ws-metrics">
-        <Metric label="Сумма" value={money(snapshot?.total ?? 0)} hint={`Показано ${snapshot?.count ?? 0} из ${snapshot?.all ?? 0}`} />
-        <Metric label="Внесено" value={money(snapshot?.fact ?? 0)} />
-        <Metric label="Оценка" value={estimate} hint="В базу не пишется" />
-      </div>
-      <Card title="Месяц">
-        <Select
-          label="Месяц"
-          name="fot-month"
-          value={snapshot?.month || ""}
-          options={(snapshot?.choices || [{ value: "", label: "Все месяцы" }]).map((choice) => ({ value: choice.value, label: choice.label }))}
-          onChange={(event) => (window as Window & { workSpaceFotMonth?: (ym: string) => void }).workSpaceFotMonth?.(event.target.value)}
-        />
-        <Actions>
-          <Button variant="secondary" onClick={() => (window as Window & { workSpaceFotDownload?: (kind: string) => void }).workSpaceFotDownload?.("csv")}>Скачать CSV</Button>
-          <Button variant="secondary" onClick={() => (window as Window & { workSpaceFotDownload?: (kind: string) => void }).workSpaceFotDownload?.("print")}>Страница для печати</Button>
-        </Actions>
-      </Card>
-      <Card title="Состав" action={<Button variant="ghost" aria-expanded={open} onClick={toggle}>{open ? "Скрыть" : "Показать"}</Button>}>
-        {open ? (
-          <>
-            <p className="ws-copy">Суммы — внесённый ФОТ проекта, не личная выплата.</p>
-            {snapshot?.rows.length ? (
-              <Table
-                caption="Состав ФОТ"
-                rows={snapshot.rows}
-                getRowKey={(row) => row.project + row.from + row.to}
-                columns={[
-                  { key: "project", header: "Проект", render: (row) => row.project },
-                  { key: "dates", header: "Даты", render: (row) => `${row.from} — ${row.to}` },
-                  { key: "fact", header: "Сумма", align: "right", render: (row) => money(row.fact) },
-                ]}
-              />
-            ) : <p className="ws-copy">Нет сумм за месяц</p>}
-            <h2 className="ws-card-title">Сотрудники</h2>
-            {snapshot?.staff.length ? (
-              <Table
-                caption="Сотрудники"
-                rows={snapshot.staff}
-                getRowKey={(row) => row.id}
-                columns={[
-                  { key: "name", header: "Имя", render: (row) => row.name || "Без имени" },
-                  { key: "project", header: "Проект", render: (row) => row.project },
-                  { key: "status", header: "Статус", render: (row) => <Badge tone="neutral">{row.status}</Badge> },
-                ]}
-              />
-            ) : <p className="ws-copy">В штате по этим проектам никого нет</p>}
-            <p className="ws-copy">В подборе: {snapshot?.pipeline ?? 0}. Люди в подборе в рубли не переводятся.</p>
-          </>
-        ) : <p className="ws-copy">Состав скрыт на этом Mac.</p>}
       </Card>
     </div>
   );

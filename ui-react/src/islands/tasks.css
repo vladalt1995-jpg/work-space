@@ -1,0 +1,205 @@
+html[data-design="stripe"][data-scheme="light"] #ws-tasks-root > .ws-ds {
+  --ws-bg: #eef3f8;
+  --ws-bg-elevated: #ffffff;
+  --ws-bg-subtle: #f7f9fc;
+  --ws-bg-muted: #e7eef6;
+  --ws-shadow: 0 1px 2px rgba(16, 37, 64, 0.05), 0 10px 24px rgba(16, 37, 64, 0.05);
+}
+
+html[data-design="stripe"][data-scheme="dark"] #ws-tasks-root > .ws-ds {
+  --ws-bg: #1c2b3c;
+  --ws-bg-elevated: #26384c;
+  --ws-bg-subtle: #314760;
+  --ws-bg-muted: #3a5168;
+  --ws-border: #41586f;
+  --ws-border-strong: #516883;
+  --ws-text: #eef3f8;
+  --ws-text-secondary: #c5d0dc;
+  --ws-text-tertiary: #a9b8c8;
+  --ws-neutral: #c5d0dc;
+  --ws-neutral-bg: #3a5168;
+  --ws-shadow: 0 1px 2px rgba(8, 16, 28, 0.28), 0 10px 24px rgba(8, 16, 28, 0.16);
+}
+
+#ws-tasks-root {
+  color: var(--ws-text, var(--tx));
+  font-family: var(--ws-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: var(--ws-text-md, 13px);
+  line-height: var(--ws-leading, 1.45);
+}
+
+#ws-tasks-root > .ws-ds {
+  background: transparent;
+}
+
+#ws-tasks-root .ws-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ws-space-4, 16px);
+}
+
+#ws-tasks-root .ws-task-panel {
+  display: grid;
+  gap: var(--ws-space-4, 16px);
+  padding: var(--ws-space-5, 24px);
+  background: var(--ws-bg-elevated);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-md, 8px);
+  box-shadow: var(--ws-shadow);
+}
+
+#ws-tasks-root .ws-task-toolbar {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.5fr) minmax(140px, 0.8fr) auto;
+  gap: var(--ws-space-3, 12px);
+  align-items: end;
+}
+
+#ws-tasks-root .ws-task-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ws-space-2, 8px);
+  justify-content: flex-end;
+}
+
+#ws-tasks-root .ws-task-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#ws-tasks-root .ws-task-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--ws-radius-sm, 6px);
+  background: var(--ws-bg-muted);
+  color: var(--ws-text-secondary);
+  font: inherit;
+  font-size: var(--ws-text-xs, 12px);
+  cursor: pointer;
+}
+
+#ws-tasks-root .ws-task-chip[aria-pressed="true"] {
+  background: var(--ws-accent-subtle);
+  color: var(--ws-text);
+}
+
+#ws-tasks-root .ws-task-count,
+#ws-tasks-root .ws-task-note,
+#ws-tasks-root .ws-task-pages {
+  font-variant-numeric: tabular-nums;
+}
+
+#ws-tasks-root .ws-task-note,
+#ws-tasks-root .ws-task-meta,
+#ws-tasks-root .ws-task-head,
+#ws-tasks-root .ws-task-empty p {
+  margin: 0;
+  color: var(--ws-text-tertiary);
+  font-size: var(--ws-text-xs, 12px);
+}
+
+#ws-tasks-root .ws-task-head,
+#ws-tasks-root .ws-task-row {
+  display: grid;
+  grid-template-columns: 28px minmax(160px, 1.6fr) minmax(110px, 1fr) minmax(90px, 0.8fr) auto auto;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+#ws-tasks-root .ws-task-head {
+  padding-bottom: 4px;
+}
+
+#ws-tasks-root .ws-task-row {
+  min-height: 44px;
+  padding: 8px 0;
+  border-top: 1px solid var(--ws-border);
+}
+
+#ws-tasks-root .ws-task-done .ws-task-name {
+  color: var(--ws-text-tertiary);
+}
+
+#ws-tasks-root .ws-task-who {
+  display: grid;
+  min-width: 0;
+}
+
+#ws-tasks-root .ws-task-name {
+  justify-content: flex-start;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  color: var(--ws-text);
+  font-weight: var(--ws-weight-semibold, 600);
+}
+
+#ws-tasks-root .ws-task-person,
+#ws-tasks-root .ws-task-project {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#ws-tasks-root .ws-task-chips,
+#ws-tasks-root .ws-task-actions,
+#ws-tasks-root .ws-task-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#ws-tasks-root .ws-task-actions {
+  justify-content: flex-end;
+}
+
+#ws-tasks-root .ws-task-actions .ws-btn {
+  height: 28px;
+  padding: 0 10px;
+}
+
+#ws-tasks-root input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ws-accent);
+}
+
+#ws-tasks-root .ws-task-empty b {
+  color: var(--ws-text);
+  font-weight: 600;
+}
+
+#ws-tasks-root .ws-task-pages {
+  justify-content: flex-end;
+  color: var(--ws-text-secondary);
+  font-size: var(--ws-text-xs, 12px);
+}
+
+@media (max-width: 980px) {
+  #ws-tasks-root .ws-task-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  #ws-tasks-root .ws-task-head {
+    display: none;
+  }
+
+  #ws-tasks-root .ws-task-row {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  #ws-tasks-root .ws-task-person,
+  #ws-tasks-root .ws-task-project,
+  #ws-tasks-root .ws-task-chips,
+  #ws-tasks-root .ws-task-actions {
+    grid-column: 2;
+  }
+}

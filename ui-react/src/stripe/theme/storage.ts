@@ -12,7 +12,7 @@ function queryValue(name: string): string | null {
   return new URLSearchParams(location.search).get(name);
 }
 
-export function readDesignSync(): DesignSystemId {
+export function readStoredDesign(): DesignSystemId | null {
   const fromQuery = queryValue("design");
   if (isDesignId(fromQuery)) return fromQuery;
   try {
@@ -21,10 +21,14 @@ export function readDesignSync(): DesignSystemId {
   } catch {
     /* private mode */
   }
-  return "classic";
+  return null;
 }
 
-export function readSchemeSync(): ColorScheme {
+export function readDesignSync(): DesignSystemId {
+  return readStoredDesign() ?? "classic";
+}
+
+export function readStoredScheme(): ColorScheme | null {
   const fromQuery = queryValue("scheme");
   if (isScheme(fromQuery)) return fromQuery;
   try {
@@ -33,7 +37,11 @@ export function readSchemeSync(): ColorScheme {
   } catch {
     /* private mode */
   }
-  return "light";
+  return null;
+}
+
+export function readSchemeSync(): ColorScheme {
+  return readStoredScheme() ?? "light";
 }
 
 export function writeDesign(id: DesignSystemId): void {

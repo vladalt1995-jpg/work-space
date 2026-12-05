@@ -20,6 +20,8 @@ import {
   readDesignSync,
   readSchemeFromBridge,
   readSchemeSync,
+  readStoredDesign,
+  readStoredScheme,
   writeDesign,
   writeScheme,
 } from "./storage";
@@ -36,7 +38,8 @@ const DesignSystemContext = createContext<DesignSystemContextValue | null>(null)
 function applyAttributes(design: DesignSystemId, scheme: ColorScheme) {
   const root = document.documentElement;
   root.dataset.design = design;
-  root.dataset.scheme = scheme;
+  if (design === "classic") delete root.dataset.scheme;
+  else root.dataset.scheme = scheme;
 }
 
 function publish(detail: SettingsDetail) {
@@ -59,8 +62,10 @@ export function DesignSystemProvider({ children }: { children: ReactNode }) {
         readSchemeFromBridge(),
       ]);
       if (cancelled) return;
-      if (bridgedDesign) setDesignState(bridgedDesign);
-      if (bridgedScheme) setSchemeState(bridgedScheme);
+      const storedDesign = readStoredDesign();
+      const storedScheme = readStoredScheme();
+      if (bridgedDesign && (!storedDesign || storedDesign === bridgedDesign)) setDesignState(bridgedDesign);
+      if (bridgedScheme && (!storedScheme || storedScheme === bridgedScheme)) setSchemeState(bridgedScheme);
     })();
     return () => {
       cancelled = true;
@@ -80,15 +85,17 @@ export function DesignSystemProvider({ children }: { children: ReactNode }) {
 
   const setDesign = useCallback((id: DesignSystemId) => {
     writeDesign(id);
+    applyAttributes(id, scheme);
     setDesignState(id);
     publish({ design: id });
-  }, []);
+  }, [scheme]);
 
   const setScheme = useCallback((next: ColorScheme) => {
     writeScheme(next);
+    applyAttributes(design, next);
     setSchemeState(next);
     publish({ scheme: next });
-  }, []);
+  }, [design]);
 
   const value = useMemo(
     () => ({ design, setDesign, scheme, setScheme }),

@@ -101,7 +101,7 @@ VIEWS.settings=()=>{
 };
 const businessToday=VIEWS.today;
 VIEWS.today=()=>{
- if(typeof reactScreen==='function'&&reactScreen()){businessToday();return;}
+ if(typeof reactScreen==='function'&&reactScreen()&&window.workSpaceStripeDesign?.()){businessToday();return;}
  businessToday();const rows=[];for(const c of S.cands)for(const event of InternshipModel.list(c)){const p=InternshipModel.appointment(event);if(event.outcome==='scheduled'&&p)rows.push({c,event,p});}
  if(!rows.length)return;rows.sort((a,b)=>a.p.day.localeCompare(b.p.day));const section=document.createElement('section');section.className='card';
  section.innerHTML='<h2>Стажировки и ожидающие отметки</h2>'+rows.slice(0,12).map(x=>`<div class="titem"><div><button class="nm" data-internship-card="${esc(x.c.id)}">${esc(x.c.name)}</button><p class="mu">${esc(x.p.day)} ${esc(x.p.time||'Без времени')} · ${esc(x.c.project||'')}</p></div><span class="tg">${x.p.day<=today()?'Ожидает результата':'Назначена'}</span></div>`).join('')+(rows.length>12?`<p class="mu">Всего ожидают отметки: ${rows.length}. Остальные доступны в карточках кандидатов.</p>`:'');

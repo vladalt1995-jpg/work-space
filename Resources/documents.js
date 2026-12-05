@@ -77,6 +77,27 @@ async function openContractDocuments(id){
     if(closed)return;
     const body=dialog.querySelector('.cdb'),scroll=body.scrollTop;
     const chosen=ContractDocs.state(c).category,summary=ContractDocs.summary(c,statuses);
+    if(typeof reactScreen==='function'&&reactScreen()&&window.workSpaceStripeDesign?.()){
+      const enabled=!!docStorageState?.configured&&!docStorageState?.unavailable;
+      window.workSpaceContractDocsSnapshot=()=>({
+        name:c.name||'',project:c.project||'Без проекта',category:chosen||'',busy,
+        storage:docStorageState?.path||docStorageState?.message||'Сначала выберите папку хранения в настройках.',
+        enabled,loaded:summary.loaded,reviewed:summary.reviewed,total:summary.total,
+        templates:Object.entries(ContractDocs.templates).map(([key,item])=>({key,title:item.title})),
+        items:chosen?ContractDocs.requirements(c).map(({key,title,hint})=>{
+          const files=ContractDocs.files(c,key),valid=!!files.length&&files.every(file=>statuses[file.id]?.state==='ok');
+          return {key,title,hint,checked:ContractDocs.reviewed(c,key)&&valid,canReview:valid&&!busy,note:ContractDocs.item(c,key).note||'',files:files.map(file=>{
+            const status=statuses[file.id];
+            const label=status?.state==='ok'?'файл проверен':status?.state==='changed'?'файл изменён на диске':status?.state==='unavailable'?'файл недоступен':'проверяем файл…';
+            return {id:file.id,name:file.name,meta:Math.ceil(file.bytes/1024)+' КБ · '+label,bad:!!(status&&status.state!=='ok')};
+          })};
+        }):[]
+      });
+      body.innerHTML='<div id="ws-docs-root"></div>';
+      body.scrollTop=scroll;
+      window.workSpacePaint?.();
+      return;
+    }
     const enabled=!!docStorageState?.configured&&!docStorageState?.unavailable;
     body.innerHTML=`<div class="row doc-title"><div><h2>Документы для трудового договора</h2><p class="mu">${esc(c.name)} · ${esc(c.project||'Без проекта')}</p></div><button type="button" class="g" data-doc-close ${busy?'disabled':''}>Закрыть</button></div><label>Список документов<select data-doc-category ${busy?'disabled':''}><option value="">Выберите основание…</option>${Object.entries(ContractDocs.templates).map(([key,t])=>`<option value="${key}" ${key===chosen?'selected':''}>${esc(t.title)}</option>`).join('')}</select></label><div class="doc-storage-note"><p class="mu">${esc(docStorageState?.path||docStorageState?.message||'Сначала выберите папку хранения в настройках.')}</p><div class="row"><button type="button" class="g s" data-doc-root ${busy?'disabled':''}>Выбрать папку</button><button type="button" class="g s" data-doc-folder ${!enabled||busy?'disabled':''}>Папка кандидата</button><button type="button" class="g s" data-doc-inspect ${busy?'disabled':''}>Проверить файлы</button></div></div>${chosen?`<div class="doc-progress"><b>Загружено ${summary.loaded} из ${summary.total} · проверено ${summary.reviewed} из ${summary.total}</b><progress max="${summary.total}" value="${summary.reviewed}" aria-label="Проверенные пункты"></progress><p class="mu">Для документа с несколькими страницами можно приложить один PDF или несколько фото. Отметьте проверку вручную после просмотра всех сторон и актуальности. Проверка комплекта не меняет статус кандидата или договора.</p></div><div class="contract-doc-list">${ContractDocs.requirements(c).map(({key,title,hint})=>{
       const item=ContractDocs.item(c,key),files=ContractDocs.files(c,key),valid=files.length&&files.every(f=>statuses[f.id]?.state==='ok');

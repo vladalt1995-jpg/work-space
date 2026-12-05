@@ -88,3 +88,205 @@ html[data-pal=light] #toast{background:#eeebe5f5;color:var(--tx)}
 #app[data-screen=settings] #ws-update-root{order:1}
 #app[data-screen=settings] [data-react-island=documents]{order:3}
 #app[data-screen=settings] #ws-update-root>.ws-ds>.ws-card,#app[data-screen=settings] [data-react-island=documents]>.ws-ds>.ws-card{padding:16px;border-radius:8px;box-shadow:none}
+
+/* Stripe shell only. Classic keeps the frosted wallpaper and sidebar above. */
+html[data-design="stripe"] body{background:#0a1628}
+html[data-design="stripe"] body::before,html[data-design="stripe"] body::after{display:none;filter:none;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"] .app{background:transparent}
+html[data-design="stripe"] .side{background:#122033;border:1px solid #24344a;border-radius:8px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"] .brand .logo{background:#1c2e48;color:#f6f9fc;border-color:#24344a}
+html[data-design="stripe"] nav button{color:#c1c9d2}
+html[data-design="stripe"] nav button.on,html[data-design="stripe"] nav button:hover{background:#1c2e48;border-color:#24344a;color:#f6f9fc;box-shadow:none}
+html[data-design="stripe"] .preview-top{background:#122033;border-bottom-color:#24344a;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"][data-scheme="light"] body{background:#f6f9fc}
+html[data-design="stripe"][data-scheme="light"] .side,html[data-design="stripe"][data-scheme="light"] .preview-top{background:#ffffff;border-color:#e3e8ee;color:#0a2540}
+html[data-design="stripe"][data-scheme="light"] .brand .logo{background:#f6f9fc;color:#0a2540;border-color:#e3e8ee}
+html[data-design="stripe"][data-scheme="light"] nav button{color:#425466}
+html[data-design="stripe"][data-scheme="light"] nav button.on,html[data-design="stripe"][data-scheme="light"] nav button:hover{background:#eef2f6;border-color:transparent;color:#0a2540;box-shadow:none}
+html[data-design="classic"] body::before,html[data-design="classic"] body::after{display:block}
+html[data-design="stripe"] main{color:#f6f9fc}
+html[data-design="stripe"] .phead h2{color:#f6f9fc}
+html[data-design="stripe"] .phead p{color:#c1c9d2}
+html[data-design="stripe"] .eb,html[data-design="stripe"] .navl,html[data-design="stripe"] .side .mu,html[data-design="stripe"] #st{color:#c1c9d2}
+html[data-design="stripe"] #ksb{background:#1c2e48;color:#f6f9fc;border:1px solid #24344a;border-radius:8px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"] #ksb kbd{color:#c1c9d2;background:#122033;border:1px solid #24344a;border-radius:4px;padding:1px 6px;font-size:11px}
+html[data-design="stripe"] .phead .wk{background:#122033;color:#f6f9fc;border:1px solid #24344a;border-radius:8px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;font-variant-numeric:tabular-nums}
+html[data-design="stripe"] .phead .wk small{color:#c1c9d2}
+html[data-design="stripe"] dialog#kdlg{background:#122033;color:#f6f9fc;border:1px solid #24344a;border-radius:12px;box-shadow:0 24px 48px rgba(0,0,0,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"] dialog#kdlg::backdrop{background:rgba(0,0,0,.55);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"] dialog#kdlg #kq{background:transparent;color:#f6f9fc;border:0;border-bottom:1px solid #24344a;border-radius:0}
+html[data-design="stripe"] dialog#kdlg #kq::placeholder{color:#8b9aab}
+html[data-design="stripe"] dialog#kdlg .kit.on{background:#1c2e48;box-shadow:inset 2px 0 0 #7a73ff}
+html[data-design="stripe"] dialog#kdlg .ktag{color:#c1c9d2;border-color:#24344a;background:#1c2e48}
+html[data-design="stripe"] dialog#kdlg .kft,html[data-design="stripe"] dialog#kdlg .mu{color:#c1c9d2}
+html[data-design="stripe"][data-scheme="light"] main{color:#0a2540}
+html[data-design="stripe"][data-scheme="light"] .phead h2{color:#0a2540}
+html[data-design="stripe"][data-scheme="light"] .phead p{color:#425466}
+html[data-design="stripe"][data-scheme="light"] .eb,html[data-design="stripe"][data-scheme="light"] .navl,html[data-design="stripe"][data-scheme="light"] .side .mu,html[data-design="stripe"][data-scheme="light"] #st{color:#425466}
+html[data-design="stripe"][data-scheme="light"] #ksb{background:#ffffff;color:#0a2540;border-color:#e3e8ee}
+html[data-design="stripe"][data-scheme="light"] #ksb kbd{color:#425466;background:#f6f9fc;border-color:#e3e8ee}
+html[data-design="stripe"][data-scheme="light"] .phead .wk{background:#ffffff;color:#0a2540;border-color:#e3e8ee;box-shadow:0 1px 2px rgba(16,37,64,.05)}
+html[data-design="stripe"][data-scheme="light"] .phead .wk small{color:#425466}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg{background:#ffffff;color:#0a2540;border-color:#e3e8ee;box-shadow:0 24px 48px rgba(16,37,64,.16)}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg::backdrop{background:rgba(10,37,64,.45)}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg #kq{color:#0a2540;border-bottom-color:#e3e8ee}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg #kq::placeholder{color:#697386}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg .kit.on{background:#f0efff;box-shadow:inset 2px 0 0 #635bff}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg .ktag{color:#425466;border-color:#e3e8ee;background:#f6f9fc}
+html[data-design="stripe"][data-scheme="light"] dialog#kdlg .kft,html[data-design="stripe"][data-scheme="light"] dialog#kdlg .mu{color:#425466}
+
+/* Candidate, staff and script cards. Classic glass-profile rules above stay as they are. */
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg){
+  color-scheme:light;
+  --ws-bg:#f6f9fc;
+  --ws-bg-elevated:#ffffff;
+  --ws-bg-subtle:#f6f9fc;
+  --ws-bg-muted:#eef2f6;
+  --ws-text:#0a2540;
+  --ws-text-secondary:#425466;
+  --ws-text-tertiary:#697386;
+  --ws-border:#e3e8ee;
+  --ws-border-strong:#cfd7df;
+  --ws-accent:#635bff;
+  --ws-accent-hover:#5147e5;
+  --ws-accent-subtle:#f0efff;
+  --ws-on-accent:#ffffff;
+  --ws-danger:#9e2146;
+  --ws-shadow:0 1px 1px rgba(50,50,93,.04),0 8px 20px rgba(16,37,64,.05);
+  --ws-focus:#635bff;
+  background:var(--ws-bg);
+  color:var(--ws-text);
+  border:1px solid var(--ws-border);
+  border-radius:12px;
+  box-shadow:0 16px 48px rgba(10,37,64,.16);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+html[data-design="stripe"][data-scheme="dark"] :is(#cdlg,#sdlg,#scdlg){
+  color-scheme:dark;
+  --ws-bg:#1c2b3c;
+  --ws-bg-elevated:#26384c;
+  --ws-bg-subtle:#314760;
+  --ws-bg-muted:#3a5168;
+  --ws-text:#eef3f8;
+  --ws-text-secondary:#c5d0dc;
+  --ws-text-tertiary:#a9b8c8;
+  --ws-border:#41586f;
+  --ws-border-strong:#516883;
+  --ws-accent:#7a73ff;
+  --ws-accent-hover:#918bff;
+  --ws-accent-subtle:#2a2758;
+  --ws-on-accent:#ffffff;
+  --ws-danger:#ff8fa3;
+  --ws-shadow:0 1px 2px rgba(8,16,28,.28),0 10px 24px rgba(8,16,28,.16);
+  --ws-focus:#7a73ff;
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg)::backdrop{background:rgba(10,37,64,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .cdb{padding:24px;gap:16px;color:var(--ws-text)}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .glass-profile-title{
+  background:var(--ws-bg);
+  border-bottom:1px solid var(--ws-border);
+  margin-top:0;
+  padding:4px 0 16px;
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .glass-avatar{
+  width:36px;height:36px;border-radius:8px;border:1px solid var(--ws-border);
+  background:var(--ws-bg-muted);color:var(--ws-text);font-size:13px;font-weight:600;
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .glass-profile-title .cdn{
+  color:var(--ws-text)!important;font-size:20px;font-weight:600;letter-spacing:-.3px;border-radius:6px;
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .glass-profile-title .cdn:hover,
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .glass-profile-title .cdn:focus{
+  background:var(--ws-bg-muted)!important;border:1px solid var(--ws-border)!important;
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .glass-profile-nav{gap:8px;padding-bottom:0}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .glass-profile-nav button{
+  font-size:12px;border-radius:6px;padding:6px 10px;
+  background:var(--ws-bg-elevated);color:var(--ws-text-secondary);border:1px solid var(--ws-border);
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .mu{color:var(--ws-text-tertiary)}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .steps{
+  background:var(--ws-bg-subtle);border:1px solid var(--ws-border);border-radius:8px;padding:8px;gap:6px;
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .step{
+  background:transparent;color:var(--ws-text-secondary);border:1px solid transparent;border-radius:6px;
+  font-size:12px;padding:6px 10px;box-shadow:none;
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .step.past{color:var(--ws-text-secondary);background:transparent;border-color:var(--ws-border)}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .step.on{
+  background:var(--ws-accent-subtle);color:var(--ws-text);border-color:transparent;box-shadow:none;font-weight:600;
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .cgrid,
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .cdb > label,
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .cdb > div:has(> h2),
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .cdb section:not(.glass-profile-nav),
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .native-person{
+  background:var(--ws-bg-elevated);border:1px solid var(--ws-border);border-radius:8px;
+  padding:16px;box-shadow:var(--ws-shadow);gap:12px;
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .cgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) h2{margin:0 0 8px;color:var(--ws-text);font-size:14px;font-weight:600}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) label{gap:6px;font-size:12px;font-weight:500;line-height:1.4;color:var(--ws-text-secondary)}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) label.ck{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--ws-text);font-weight:400}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) input:not([type=checkbox]):not(.cdn),
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) select,
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) textarea{
+  width:100%;min-height:32px;padding:6px 12px;border-radius:6px;
+  border:1px solid var(--ws-border-strong);background:var(--ws-bg);color:var(--ws-text);
+  font-size:14px;line-height:1.4;box-shadow:none;
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) textarea{min-height:88px}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) input::placeholder,
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) textarea::placeholder{color:var(--ws-text-tertiary)}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) input:not([type=checkbox]):hover,
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) select:hover,
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) textarea:hover{border-color:var(--ws-text-tertiary)}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) input:focus,
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) select:focus,
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) textarea:focus{
+  border-color:var(--ws-accent);outline:none;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--ws-accent) 18%,transparent);
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) select{
+  appearance:none;-webkit-appearance:none;padding-right:32px;
+  background-color:var(--ws-bg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4 3 3 3-3' fill='none' stroke='%23697386' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+html[data-design="stripe"][data-scheme="dark"] :is(#cdlg,#sdlg,#scdlg) select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4 3 3 3-3' fill='none' stroke='%23c5d0dc' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) option{background:var(--ws-bg-elevated);color:var(--ws-text)}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) input[type=checkbox]{width:16px;height:16px;accent-color:var(--ws-accent);background:var(--ws-bg-elevated)}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) button.b{
+  background:var(--ws-accent);color:var(--ws-on-accent);border:0;border-radius:6px;box-shadow:none;font-weight:600;
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) button.b:hover{background:var(--ws-accent-hover);filter:none}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) button.g{
+  background:var(--ws-bg-elevated);color:var(--ws-text);border:1px solid var(--ws-border-strong);border-radius:6px;box-shadow:none;
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) button.g:hover{background:var(--ws-bg-muted)}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) :is([data-cdel],[data-sdel2],[data-sdel]){color:var(--ws-danger)!important;background:transparent;border-color:transparent}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) .tl{color:var(--ws-text);font-size:13px;line-height:1.6}
+html[data-design="stripe"] #scdlg .cdn{
+  color:var(--ws-text)!important;font-size:20px;font-weight:600;letter-spacing:-.3px;
+  background:transparent;border:1px solid transparent;border-radius:6px;box-shadow:none;
+}
+html[data-design="stripe"] #scdlg .cdn:hover,
+html[data-design="stripe"] #scdlg .cdn:focus{background:var(--ws-bg-muted)!important;border-color:var(--ws-border)!important}
+html[data-design="stripe"] #scdlg .bub,
+html[data-design="stripe"] #scdlg .dropz{
+  background:var(--ws-bg);color:var(--ws-text);border:1px solid var(--ws-border);border-radius:8px;box-shadow:none;
+}
+html[data-design="stripe"] #scdlg .pth{
+  background:var(--ws-bg);border:1px solid var(--ws-border);border-radius:8px;box-shadow:none;
+}
+html[data-design="stripe"] :is(#cdlg,#sdlg,#scdlg) [data-react-island="chat-column"] > .ws-ds{
+  background:transparent;padding:0;border-radius:0;
+  --ws-bg:inherit;--ws-bg-elevated:inherit;--ws-bg-subtle:inherit;--ws-bg-muted:inherit;
+  --ws-text:inherit;--ws-text-secondary:inherit;--ws-text-tertiary:inherit;
+  --ws-border:inherit;--ws-border-strong:inherit;--ws-accent:inherit;--ws-accent-hover:inherit;
+  --ws-accent-subtle:inherit;--ws-on-accent:inherit;--ws-danger:inherit;--ws-shadow:inherit;--ws-focus:inherit;
+}

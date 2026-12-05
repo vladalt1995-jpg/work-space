@@ -1,0 +1,160 @@
+#ws-today-root {
+  color: var(--ws-text);
+  font-family: var(--ws-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  font-size: var(--ws-text-md, 14px);
+  line-height: var(--ws-leading, 1.45);
+}
+
+#ws-today-root > .ws-ds {
+  background: var(--ws-bg);
+  border-radius: 0;
+}
+
+#ws-today-root .ws-today {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ws-space-5, 24px);
+}
+
+#ws-today-root .ws-today-metrics,
+#ws-today-root .ws-today-charts,
+#ws-today-root .ws-today-grid {
+  display: grid;
+  gap: var(--ws-space-4, 16px);
+}
+
+#ws-today-root .ws-today-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#ws-today-root .ws-today-charts,
+#ws-today-root .ws-today-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+#ws-today-root .ws-today-queue {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  background: var(--ws-bg-elevated);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-md, 8px);
+  box-shadow: var(--ws-shadow);
+}
+
+#ws-today-root .ws-today-queue > div {
+  min-width: 0;
+  padding: var(--ws-space-3, 12px) var(--ws-space-4, 16px);
+  border-left: 1px solid var(--ws-border);
+}
+
+#ws-today-root .ws-today-queue > div:first-child { border-left: 0; }
+
+#ws-today-root .ws-today-queue dt {
+  margin: 0;
+  color: var(--ws-text-secondary);
+  font-size: var(--ws-text-xs, 12px);
+  font-weight: var(--ws-weight-medium, 500);
+}
+
+#ws-today-root .ws-today-queue dd {
+  margin: 4px 0 0;
+  color: var(--ws-text);
+  font-size: var(--ws-text-xl, 20px);
+  font-weight: var(--ws-weight-semibold, 600);
+  letter-spacing: -0.02em;
+  font-variant-numeric: var(--ws-numeric, tabular-nums);
+  line-height: 1.2;
+}
+
+#ws-today-root .ws-today-queue .is-alert dd { color: var(--ws-danger); }
+
+#ws-today-root .ws-today-card .ws-card-pad { padding: var(--ws-space-4, 16px); }
+
+#ws-today-root .ws-today-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ws-space-2, 8px);
+  padding: var(--ws-space-3, 12px) 0;
+  border-top: 1px solid var(--ws-border);
+}
+
+#ws-today-root .ws-today-who {
+  display: grid;
+  flex: 1;
+  min-width: 160px;
+}
+
+#ws-today-root .ws-today-name {
+  justify-content: flex-start;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  color: var(--ws-text);
+  font-weight: var(--ws-weight-semibold, 600);
+}
+
+#ws-today-root .ws-today-meta {
+  color: var(--ws-text-secondary);
+  font-size: var(--ws-text-xs, 12px);
+}
+
+#ws-today-root .ws-today-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ws-space-2, 8px);
+  margin-top: var(--ws-space-3, 12px);
+}
+
+#ws-today-root .ws-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ws-accent);
+}
+
+#ws-today-root .ws-today-note {
+  margin: 0;
+  color: var(--ws-text-secondary);
+  font-size: var(--ws-text-sm, 13px);
+}
+
+#ws-today-root .ws-today-timeline {
+  display: grid;
+  gap: var(--ws-space-3, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#ws-today-root .ws-today-timeline li {
+  display: grid;
+  gap: 2px;
+  padding-top: var(--ws-space-3, 12px);
+  border-top: 1px solid var(--ws-border);
+}
+
+#ws-today-root input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ws-accent);
+}
+
+#ws-today-root :focus-visible {
+  outline: 2px solid var(--ws-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+  #ws-today-root .ws-today-queue { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #ws-today-root .ws-today-queue > div:nth-child(3n + 1) { border-left: 0; }
+}
+
+@media (max-width: 800px) {
+  #ws-today-root .ws-today-metrics,
+  #ws-today-root .ws-today-charts,
+  #ws-today-root .ws-today-grid { grid-template-columns: 1fr; }
+  #ws-today-root .ws-today-queue { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #ws-today-root .ws-today-queue > div:nth-child(odd) { border-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ws-today-root,
+  #ws-today-root * { scroll-behavior: auto; transition: none; }
+}

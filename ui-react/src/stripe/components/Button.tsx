@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Pressable } from "../motion/primitives";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -10,8 +11,8 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 export function Button({ variant = "secondary", className, type = "button", children, ...props }: ButtonProps) {
   const classes = ["ws-btn", `ws-btn-${variant}`, className].filter(Boolean).join(" ");
   return (
-    <button type={type} className={classes} {...props}>
+    <Pressable type={type} className={classes} {...props}>
       {children}
-    </button>
+    </Pressable>
   );
 }
