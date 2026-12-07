@@ -94,8 +94,9 @@ async function openContractDocuments(id){
         }):[]
       });
       body.innerHTML='<div id="ws-docs-root"></div>';
-      body.scrollTop=scroll;
       window.workSpacePaint?.();
+      // The list exists only after the island is painted; an earlier restore is clamped to 0.
+      body.scrollTop=scroll;
       return;
     }
     const enabled=!!docStorageState?.configured&&!docStorageState?.unavailable;

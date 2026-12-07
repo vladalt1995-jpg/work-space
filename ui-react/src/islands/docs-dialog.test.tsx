@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { createRoot } from "react-dom/client";
 import { act } from "react";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DocsDialog, type DocsSnapshot } from "./docs-dialog";
 import { Island } from "../stripe/gate";
@@ -63,5 +66,14 @@ describe("stripe documents dialog", () => {
     expect(stripe.textContent).toContain("Паспорт — оригинал");
     classic.remove();
     stripe.remove();
+  });
+
+  it("restores the dialog scroll after the list is painted, not before", () => {
+    const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../../Resources/documents.js"), "utf8");
+    const start = source.indexOf(`body.innerHTML='<div id="ws-docs-root"></div>';`);
+    const branch = source.slice(start, source.indexOf("return;", start));
+    expect(start).toBeGreaterThan(-1);
+    expect(branch.indexOf("window.workSpacePaint?.();")).toBeGreaterThan(-1);
+    expect(branch.indexOf("body.scrollTop=scroll;")).toBeGreaterThan(branch.indexOf("window.workSpacePaint?.();"));
   });
 });
