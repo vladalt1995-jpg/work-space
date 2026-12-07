@@ -28,6 +28,8 @@ import { DocsDialog } from "./islands/docs-dialog";
 import { placeGalleryHost, placeGridsHost, placeUpdateHost } from "./island/mount";
 import { DesignSettings, Island } from "./stripe/gate";
 import { MotionScopeProvider } from "./stripe/motion/primitives";
+import { applyAttributes } from "./stripe/theme/DesignSystemProvider";
+import { readDesignSync, readSchemeSync } from "./stripe/theme/storage";
 import { StripeChat, StripeCloud, StripeDocumentsCard, StripeDocumentsSettings, StripeScripts, StripeUpdates } from "./stripe/screens";
 
 const roots = new Map<HTMLElement, Root>();
@@ -103,6 +105,9 @@ function paint(): void {
   showScreen("ws-docs-root", none, () => <DocsDialog />);
 }
 
+// The shell is styled by html[data-design]. Set it before the first island mounts, so a
+// stored stripe choice does not show the classic frosted shell until a screen is drawn.
+applyAttributes(readDesignSync(), readSchemeSync());
 (window as Window & { workSpacePaint?: () => void }).workSpacePaint = paint;
 paint();
 const root = document.documentElement;

@@ -35,7 +35,7 @@ type DesignSystemContextValue = {
 
 const DesignSystemContext = createContext<DesignSystemContextValue | null>(null);
 
-function applyAttributes(design: DesignSystemId, scheme: ColorScheme) {
+export function applyAttributes(design: DesignSystemId, scheme: ColorScheme) {
   const root = document.documentElement;
   root.dataset.design = design;
   if (design === "classic") delete root.dataset.scheme;
