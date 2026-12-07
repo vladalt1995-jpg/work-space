@@ -21,6 +21,8 @@ if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
 
 function hostRequestsCalm(): boolean {
   if (typeof document === "undefined") return false;
+  // The app's own «Без анимации» switch (Resources/motion.js) only reaches CSS; honour it here too.
+  if (document.documentElement.dataset.motion === "none") return true;
   const roots = ["ws-today-root", "ws-cands-root", "ws-fot-root", "ws-tasks-root", "ws-staff-root", "ws-sheets-root", "ws-scripts-root", "ws-stats-root", "ws-leads-root", "ws-docs-root"];
   if (roots.some((id) => document.getElementById(id)?.dataset.reduce === "1")) return true;
   return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
