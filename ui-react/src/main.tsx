@@ -27,15 +27,21 @@ import { LeadsScreen } from "./islands/leads-screen";
 import { DocsDialog } from "./islands/docs-dialog";
 import { placeGalleryHost, placeGridsHost, placeUpdateHost } from "./island/mount";
 import { DesignSettings, Island } from "./stripe/gate";
+import { MotionScopeProvider } from "./stripe/motion/primitives";
 import { StripeChat, StripeCloud, StripeDocumentsCard, StripeDocumentsSettings, StripeScripts, StripeUpdates } from "./stripe/screens";
 
 const roots = new Map<HTMLElement, Root>();
+/** Ids of hosts dropped in this task. The same id coming back at once is a redraw, not a new screen. */
+const dropped = new Set<string>();
 
 function unmountDetachedRoots(): void {
   for (const [node, root] of roots) {
     if (node.isConnected) continue;
     root.unmount();
     roots.delete(node);
+    if (!node.id) continue;
+    if (!dropped.size) queueMicrotask(() => dropped.clear());
+    dropped.add(node.id);
   }
 }
 
@@ -45,10 +51,21 @@ function show(node: HTMLElement, element: ReactNode): void {
     root = createRoot(node);
     roots.set(node, root);
   }
+  const scope = { host: node.id, settled: !!node.id && dropped.has(node.id) };
   flushSync(() => {
-    root.render(element);
+    root.render(<MotionScopeProvider value={scope}>{element}</MotionScopeProvider>);
   });
 }
+
+function showScreen(id: string, classic: () => ReactNode, stripe: () => ReactNode): void {
+  const host = document.getElementById(id);
+  if (!host || host.dataset.react) return;
+  host.dataset.react = "1";
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) host.dataset.reduce = "1";
+  show(host, <Island classic={classic()} stripe={stripe()} />);
+}
+
+const none = () => null;
 
 function paint(): void {
   unmountDetachedRoots();
@@ -73,72 +90,17 @@ function paint(): void {
     else if (kind === "cloud") show(node, <Island classic={<CloudActions />} stripe={<StripeCloud />} />);
     else if (kind === "design-system") show(node, <DesignSettings />);
   });
-  const fot = document.getElementById("ws-fot-root");
-  if (fot && fot.dataset.react !== "1") {
-    fot.dataset.react = "1";
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) fot.dataset.reduce = "1";
-    show(fot, <Island classic={<FotRead />} stripe={<FotScreen />} />);
-  }
-  const today = document.getElementById("ws-today-root");
-  if (today && !today.dataset.react) {
-    today.dataset.react = "1";
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) today.dataset.reduce = "1";
-    show(today, <Island classic={null} stripe={<TodayScreen />} />);
-  }
-  const candidates = document.getElementById("ws-cands-root");
-  if (candidates && !candidates.dataset.react) {
-    candidates.dataset.react = "1";
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) candidates.dataset.reduce = "1";
-    show(candidates, <Island classic={null} stripe={<CandidatesScreen />} />);
-  }
-  const tasks = document.getElementById("ws-tasks-root");
-  if (tasks && !tasks.dataset.react) {
-    tasks.dataset.react = "1";
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) tasks.dataset.reduce = "1";
-    show(tasks, <Island classic={null} stripe={<TasksScreen />} />);
-  }
-  const staff = document.getElementById("ws-staff-root");
-  if (staff && !staff.dataset.react) {
-    staff.dataset.react = "1";
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) staff.dataset.reduce = "1";
-    show(staff, <Island classic={null} stripe={<StaffScreen />} />);
-  }
-  const sheets = document.getElementById("ws-sheets-root");
-  if (sheets && !sheets.dataset.react) {
-    sheets.dataset.react = "1";
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) sheets.dataset.reduce = "1";
-    show(sheets, <Island classic={null} stripe={<SheetsScreen />} />);
-  }
-  const scripts = document.getElementById("ws-scripts-root");
-  if (scripts && !scripts.dataset.react) {
-    scripts.dataset.react = "1";
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) scripts.dataset.reduce = "1";
-    show(scripts, <Island classic={null} stripe={<ScriptsScreen />} />);
-  }
-  const stats = document.getElementById("ws-stats-root");
-  if (stats && !stats.dataset.react) {
-    stats.dataset.react = "1";
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) stats.dataset.reduce = "1";
-    show(stats, <Island classic={null} stripe={<StatsScreen />} />);
-  }
-  const settings = document.getElementById("ws-settings-frame");
-  if (settings && !settings.dataset.react) {
-    settings.dataset.react = "1";
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) settings.dataset.reduce = "1";
-    show(settings, <Island classic={null} stripe={<SettingsScreen />} />);
-  }
-  const leads = document.getElementById("ws-leads-root");
-  if (leads && !leads.dataset.react) {
-    leads.dataset.react = "1";
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) leads.dataset.reduce = "1";
-    show(leads, <Island classic={null} stripe={<LeadsScreen />} />);
-  }
-  const docs = document.getElementById("ws-docs-root");
-  if (docs && !docs.dataset.react) {
-    docs.dataset.react = "1";
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) docs.dataset.reduce = "1";
-    show(docs, <Island classic={null} stripe={<DocsDialog />} />);
-  }
+  showScreen("ws-fot-root", () => <FotRead />, () => <FotScreen />);
+  showScreen("ws-today-root", none, () => <TodayScreen />);
+  showScreen("ws-cands-root", none, () => <CandidatesScreen />);
+  showScreen("ws-tasks-root", none, () => <TasksScreen />);
+  showScreen("ws-staff-root", none, () => <StaffScreen />);
+  showScreen("ws-sheets-root", none, () => <SheetsScreen />);
+  showScreen("ws-scripts-root", none, () => <ScriptsScreen />);
+  showScreen("ws-stats-root", none, () => <StatsScreen />);
+  showScreen("ws-settings-frame", none, () => <SettingsScreen />);
+  showScreen("ws-leads-root", none, () => <LeadsScreen />);
+  showScreen("ws-docs-root", none, () => <DocsDialog />);
 }
 
 (window as Window & { workSpacePaint?: () => void }).workSpacePaint = paint;

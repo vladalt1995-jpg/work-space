@@ -2,7 +2,7 @@
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
-import { RiseItem, RiseList, Swap, riseStagger } from "./primitives";
+import { MotionScopeProvider, RiseItem, RiseList, Swap, riseStagger } from "./primitives";
 
 function mount(element: React.ReactNode): { host: HTMLElement; close: () => void } {
   const host = document.createElement("div");
@@ -55,5 +55,47 @@ describe("entry motion", () => {
     expect(opacity(host, "div")).not.toBe("0");
     expect(opacity(host, ".row")).not.toBe("0");
     close();
+  });
+});
+
+describe("redraw of the same view", () => {
+  const view = (key: string) => (
+    <Swap viewKey={key}>
+      <RiseList><RiseItem className="row">строка</RiseItem></RiseList>
+    </Swap>
+  );
+  const scoped = (settled: boolean, key: string) => (
+    <MotionScopeProvider value={{ host: "ws-test-root", settled }}>{view(key)}</MotionScopeProvider>
+  );
+
+  it("does not replay the entry when refresh() remounts the view the user is looking at", async () => {
+    const opened = mount(scoped(false, "active:0"));
+    expect(opacity(opened.host, "div")).toBe("0");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    opened.close();
+
+    const redrawn = mount(scoped(true, "active:0"));
+    expect(opacity(redrawn.host, "div")).not.toBe("0");
+    expect(opacity(redrawn.host, ".row")).not.toBe("0");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    redrawn.close();
+  });
+
+  it("still animates when the redraw shows another view, such as a new filter", async () => {
+    const changed = mount(scoped(true, "done:0"));
+    expect(opacity(changed.host, "div")).toBe("0");
+    expect(opacity(changed.host, ".row")).toBe("0");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    changed.close();
+  });
+
+  it("keeps a list without Swap quiet on a redraw", () => {
+    const list = <RiseList><RiseItem className="row">строка</RiseItem></RiseList>;
+    const redrawn = mount(<MotionScopeProvider value={{ host: "ws-test-list", settled: true }}>{list}</MotionScopeProvider>);
+    expect(opacity(redrawn.host, ".row")).not.toBe("0");
+    redrawn.close();
+    const opened = mount(<MotionScopeProvider value={{ host: "ws-test-list", settled: false }}>{list}</MotionScopeProvider>);
+    expect(opacity(opened.host, ".row")).toBe("0");
+    opened.close();
   });
 });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { ChartContainer, ChartTooltip, chartColor, type ChartConfig } from "../stripe/charts/chart";
+import { ChartContainer, ChartTooltip, chartColor, useSeriesMotion, type ChartConfig } from "../stripe/charts/chart";
 import { RiseItem, RiseList, useCalmMotion } from "../stripe/motion/primitives";
 import "./leads.css";
 
@@ -26,6 +26,7 @@ function act(action: string, payload: Record<string, unknown> = {}): void {
 
 export function LeadsScreen() {
   const calm = useCalmMotion();
+  const series = useSeriesMotion();
   const [data, setData] = useState<LeadsSnapshot>(read);
   useEffect(() => {
     const onScreen = () => setData(read());
@@ -61,7 +62,7 @@ export function LeadsScreen() {
               <XAxis dataKey="name" tick={{ fill: "var(--ws-text-tertiary)", fontSize: 11 }} tickLine={false} axisLine={false} />
               <YAxis allowDecimals={false} width={32} tick={{ fill: "var(--ws-text-tertiary)", fontSize: 11 }} tickLine={false} axisLine={false} />
               <ChartTooltip animate={!calm} />
-              <Bar dataKey="headcount" name="Людей" fill={chartColor("headcount")} radius={4} isAnimationActive={!calm} />
+              <Bar dataKey="headcount" name="Людей" fill={chartColor("headcount")} radius={4} {...series} />
             </BarChart>
           </ChartContainer>
         </section>

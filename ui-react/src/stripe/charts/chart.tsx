@@ -1,5 +1,6 @@
 import { createContext, useContext, useId, type ReactElement, type ReactNode } from "react";
 import { ResponsiveContainer, Tooltip, type TooltipContentProps } from "recharts";
+import { useEntryMotion } from "../motion/primitives";
 import "./chart.css";
 
 export type ChartConfig = Record<string, { label?: ReactNode; color?: string }>;
@@ -65,6 +66,11 @@ function ChartTooltipContent({ active, payload, label }: Partial<TooltipContentP
       })}
     </div>
   );
+}
+
+/** Series props: the entry animation is skipped for reduced motion and for a redraw of the same view. */
+export function useSeriesMotion(): { isAnimationActive: boolean } {
+  return { isAnimationActive: useEntryMotion() };
 }
 
 export function chartColor(key: string): string {

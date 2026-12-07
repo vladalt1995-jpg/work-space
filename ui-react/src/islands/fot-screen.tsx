@@ -6,7 +6,7 @@ import { Card } from "../stripe/components/Card";
 import { Metric } from "../stripe/components/Metric";
 import { Select } from "../stripe/components/Select";
 import { Table } from "../stripe/components/Table";
-import { ChartContainer, ChartTooltip, chartColor, type ChartConfig } from "../stripe/charts/chart";
+import { ChartContainer, ChartTooltip, chartColor, useSeriesMotion, type ChartConfig } from "../stripe/charts/chart";
 import { useCalmMotion } from "../stripe/motion/primitives";
 import type { FotSnapshot } from "./fot-read";
 import "./fot.css";
@@ -91,6 +91,7 @@ function compact(value: number): string {
 }
 
 function PayrollChart({ points, label, calm }: { points: Point[]; label: string; calm: boolean }) {
+  const series = useSeriesMotion();
   if (!points.length) return <p className="ws-fot-note">Нет данных для графика.</p>;
   return (
     <ChartContainer config={chartConfig} label={label}>
@@ -99,7 +100,7 @@ function PayrollChart({ points, label, calm }: { points: Point[]; label: string;
         <XAxis dataKey="label" tick={{ fill: "var(--ws-text-tertiary)", fontSize: 11 }} tickLine={false} axisLine={false} />
         <YAxis width={56} tickFormatter={compact} tick={{ fill: "var(--ws-text-tertiary)", fontSize: 11 }} tickLine={false} axisLine={false} />
         <ChartTooltip animate={!calm} />
-        <Area dataKey="fact" name="ФОТ" type="monotone" stroke={chartColor("fact")} fill={chartColor("fact")} fillOpacity={0.16} strokeWidth={2} isAnimationActive={!calm} />
+        <Area dataKey="fact" name="ФОТ" type="monotone" stroke={chartColor("fact")} fill={chartColor("fact")} fillOpacity={0.16} strokeWidth={2} {...series} />
       </AreaChart>
     </ChartContainer>
   );
@@ -107,6 +108,7 @@ function PayrollChart({ points, label, calm }: { points: Point[]; label: string;
 
 export function FotScreen() {
   const calm = useCalmMotion();
+  const series = useSeriesMotion();
   const [data, setData] = useState<FotScreenSnapshot>(read);
   const [draft, setDraft] = useState<Draft>(() => ({ project: "", from: data.entry.from, to: data.entry.to, fact: "", month: data.entry.month }));
   const [audit, setAudit] = useState("");
@@ -224,7 +226,7 @@ export function FotScreen() {
                 <XAxis dataKey="project" tick={{ fill: "var(--ws-text-tertiary)", fontSize: 11 }} tickLine={false} axisLine={false} />
                 <YAxis width={56} tickFormatter={compact} tick={{ fill: "var(--ws-text-tertiary)", fontSize: 11 }} tickLine={false} axisLine={false} />
                 <ChartTooltip animate={!calm} />
-                <Bar dataKey="fact" name="ФОТ" fill={chartColor("fact")} radius={4} isAnimationActive={!calm} />
+                <Bar dataKey="fact" name="ФОТ" fill={chartColor("fact")} radius={4} {...series} />
               </BarChart>
             </ChartContainer>
           </Card>
