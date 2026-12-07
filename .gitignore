@@ -5,6 +5,7 @@ __pycache__/
 QA/
 Design/
 !ui-react/src/design/
+!ui-react/src/design/**
 Hosting/public/
 .firebase/
 node_modules/
