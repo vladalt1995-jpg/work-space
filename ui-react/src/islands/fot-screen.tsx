@@ -256,7 +256,10 @@ export function FotScreen() {
                     <tr key={row.id}>
                       <td></td>
                       <td>{row.project}</td>
-                      <td className="num"><input className="ws-input ws-fot-amount" type="number" aria-label={`ФОТ ${row.project}`} defaultValue={row.fact} onBlur={(event) => act("fact", { id: row.id, fact: event.target.value })} /></td>
+                      <td className="num"><input className="ws-input ws-fot-amount" type="number" aria-label={`ФОТ ${row.project}`} defaultValue={row.fact} onBlur={(event) => {
+                        // Leaving the field untouched must not rewrite the stored amount.
+                        if (event.target.value !== event.target.defaultValue) act("fact", { id: row.id, fact: event.target.value });
+                      }} /></td>
                       <td></td>
                       <td><Button aria-label={`Удалить ${row.project}`} onClick={() => act("delete", { id: row.id })}>×</Button></td>
                     </tr>
