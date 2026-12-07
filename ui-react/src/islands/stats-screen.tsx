@@ -185,9 +185,8 @@ function Tables({ tables }: { tables: StatsSnapshot["tables"] }) {
 
 export function StatsScreen() {
   const calm = useCalmMotion();
-  const [data, setData] = useState<StatsSnapshot>(empty);
+  const [data, setData] = useState<StatsSnapshot>(read);
   useEffect(() => {
-    setData(read());
     const onScreen = () => setData(read());
     window.addEventListener("work-space-screen", onScreen);
     return () => window.removeEventListener("work-space-screen", onScreen);

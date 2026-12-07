@@ -1,7 +1,10 @@
 import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { Children, useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
+const STAGGER = 0.03;
+/** A whole list finishes its cascade within this time, however long the list is. */
+const CASCADE = 0.12;
 
 if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
   window.matchMedia = ((query: string) => ({
@@ -30,6 +33,11 @@ export function useCalmMotion(): boolean {
   return media === true || forced;
 }
 
+export function riseStagger(count: number, entry: boolean): number {
+  if (!entry || count < 2) return 0;
+  return Math.min(STAGGER, CASCADE / (count - 1));
+}
+
 export function Swap({ viewKey, children }: { viewKey: string; children: ReactNode }) {
   const calm = useCalmMotion();
   return (
@@ -53,7 +61,7 @@ export function RiseList({ children, className }: { children: ReactNode; classNa
       animate="show"
       variants={{
         hidden: {},
-        show: { transition: { staggerChildren: calm ? 0 : 0.03 } },
+        show: { transition: { staggerChildren: riseStagger(Children.count(children), !calm) } },
       }}
     >
       {children}

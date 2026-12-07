@@ -205,8 +205,11 @@ function TaskList({ data }: { data: TodaySnapshot }) {
 
 export function TodayScreen() {
   const api = page();
-  const [data, setData] = useState<TodaySnapshot>(emptyToday);
-  const [card, setCard] = useState<CardSnapshot | null>(null);
+  const [data, setData] = useState<TodaySnapshot>(api.today);
+  const [card, setCard] = useState<CardSnapshot | null>(() => {
+    const kept = api.kept();
+    return kept ? api.card(kept) : null;
+  });
   const summary = data.summary || emptyToday.summary!;
 
   function load(nextCard = api.kept()): void {
@@ -215,7 +218,6 @@ export function TodayScreen() {
   }
 
   useEffect(() => {
-    load();
     const onScreen = () => load();
     window.addEventListener("work-space-screen", onScreen);
     return () => window.removeEventListener("work-space-screen", onScreen);

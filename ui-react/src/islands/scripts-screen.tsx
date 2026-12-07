@@ -91,9 +91,8 @@ function Card({ script, canShare }: { script: ScriptCard; canShare: boolean }) {
 }
 
 export function ScriptsScreen() {
-  const [data, setData] = useState<ScriptsSnapshot>(empty);
+  const [data, setData] = useState<ScriptsSnapshot>(read);
   useEffect(() => {
-    setData(read());
     const onScreen = () => setData(read());
     window.addEventListener("work-space-screen", onScreen);
     return () => window.removeEventListener("work-space-screen", onScreen);

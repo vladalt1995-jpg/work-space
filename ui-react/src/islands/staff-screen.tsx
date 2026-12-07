@@ -92,9 +92,8 @@ const columns: { key: string; label: string }[] = [
 ];
 
 export function StaffScreen() {
-  const [data, setData] = useState<StaffSnapshot>(empty);
+  const [data, setData] = useState<StaffSnapshot>(read);
   useEffect(() => {
-    setData(read());
     const onScreen = () => setData(read());
     window.addEventListener("work-space-screen", onScreen);
     return () => window.removeEventListener("work-space-screen", onScreen);

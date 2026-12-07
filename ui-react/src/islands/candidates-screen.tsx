@@ -333,9 +333,8 @@ function ArchiveNote({ data }: { data: CandidatesSnapshot }): ReactNode {
 }
 
 export function CandidatesScreen() {
-  const [data, setData] = useState<CandidatesSnapshot>(empty);
+  const [data, setData] = useState<CandidatesSnapshot>(read);
   useEffect(() => {
-    setData(read());
     const onScreen = () => setData(read());
     window.addEventListener("work-space-screen", onScreen);
     return () => window.removeEventListener("work-space-screen", onScreen);

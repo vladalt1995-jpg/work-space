@@ -26,9 +26,8 @@ function act(action: string, payload: Record<string, unknown> = {}): void {
 
 export function LeadsScreen() {
   const calm = useCalmMotion();
-  const [data, setData] = useState<LeadsSnapshot>(empty);
+  const [data, setData] = useState<LeadsSnapshot>(read);
   useEffect(() => {
-    setData(read());
     const onScreen = () => setData(read());
     window.addEventListener("work-space-screen", onScreen);
     return () => window.removeEventListener("work-space-screen", onScreen);

@@ -80,9 +80,8 @@ function Editor({ row }: { row: SheetRow }) {
 }
 
 export function SheetsScreen() {
-  const [data, setData] = useState<SheetsSnapshot>(empty);
+  const [data, setData] = useState<SheetsSnapshot>(read);
   useEffect(() => {
-    setData(read());
     const onScreen = () => setData(read());
     window.addEventListener("work-space-screen", onScreen);
     return () => window.removeEventListener("work-space-screen", onScreen);

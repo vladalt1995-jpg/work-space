@@ -107,16 +107,13 @@ function PayrollChart({ points, label, calm }: { points: Point[]; label: string;
 
 export function FotScreen() {
   const calm = useCalmMotion();
-  const [data, setData] = useState<FotScreenSnapshot>(empty);
-  const [draft, setDraft] = useState<Draft>({ project: "", from: "", to: "", fact: "", month: "" });
+  const [data, setData] = useState<FotScreenSnapshot>(read);
+  const [draft, setDraft] = useState<Draft>(() => ({ project: "", from: data.entry.from, to: data.entry.to, fact: "", month: data.entry.month }));
   const [audit, setAudit] = useState("");
   const [auditing, setAuditing] = useState(false);
   const [open, setOpen] = useState(true);
 
   useEffect(() => {
-    const next = read();
-    setData(next);
-    setDraft({ project: "", from: next.entry.from, to: next.entry.to, fact: "", month: next.entry.month });
     const onScreen = () => setData(read());
     window.addEventListener("work-space-screen", onScreen);
     platform<{ visible?: boolean }>("fotComposition").then((result) => {
