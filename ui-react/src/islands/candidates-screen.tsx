@@ -224,7 +224,7 @@ function Chips({ data }: { data: CandidatesSnapshot }) {
 function Table({ data }: { data: CandidatesSnapshot }) {
   const visible = columns.filter((column) => column.index === 1 || !data.hidden.includes(column.index));
   const pageIds = data.rows.map((row) => row.id);
-  const allChecked = pageIds.length > 0 && pageIds.every((id) => data.rows.find((row) => row.id === id)?.selected);
+  const allChecked = data.rows.length > 0 && data.rows.every((row) => row.selected);
   return (
     <div className="ds-table-wrap">
       <table>
