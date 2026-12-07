@@ -112,6 +112,7 @@ html[data-design="stripe"] #ksb{background:#1c2e48;color:#f6f9fc;border:1px soli
 html[data-design="stripe"] #ksb kbd{color:#c1c9d2;background:#122033;border:1px solid #24344a;border-radius:4px;padding:1px 6px;font-size:11px}
 html[data-design="stripe"] .phead .wk{background:#122033;color:#f6f9fc;border:1px solid #24344a;border-radius:8px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;font-variant-numeric:tabular-nums}
 html[data-design="stripe"] .phead .wk small{color:#c1c9d2}
+html[data-design="stripe"] dialog,html[data-design="stripe"] dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
 html[data-design="stripe"] dialog#kdlg{background:#122033;color:#f6f9fc;border:1px solid #24344a;border-radius:12px;box-shadow:0 24px 48px rgba(0,0,0,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
 html[data-design="stripe"] dialog#kdlg::backdrop{background:rgba(0,0,0,.55);backdrop-filter:none;-webkit-backdrop-filter:none}
 html[data-design="stripe"] dialog#kdlg #kq{background:transparent;color:#f6f9fc;border:0;border-bottom:1px solid #24344a;border-radius:0}
