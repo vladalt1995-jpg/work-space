@@ -101,12 +101,11 @@ function TaskLine({ row }: { row: TaskRow }) {
 }
 
 export function TasksScreen() {
-  const [data, setData] = useState<TasksSnapshot>(empty);
+  const [data, setData] = useState<TasksSnapshot>(read);
   const search = useRef<HTMLInputElement>(null);
   const board = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    setData(read());
     const onScreen = () => setData(read());
     window.addEventListener("work-space-screen", onScreen);
     return () => window.removeEventListener("work-space-screen", onScreen);

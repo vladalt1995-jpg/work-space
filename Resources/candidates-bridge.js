@@ -52,6 +52,12 @@ window.workSpaceCandidatesSnapshot = () => {
   const shown = list.slice(0, limit);
   const preferences = candidatePreferences();
   const recruiters = new Set();
+  // One option list per status instead of parsing a <select> for every row and board card.
+  const choices = new Map();
+  const statusChoices = status => {
+    if (!choices.has(status)) choices.set(status, candidateStatusChoices(status));
+    return choices.get(status);
+  };
   const row = person => {
     const label = recruiterLabel(person);
     if (label) recruiters.add(label);
@@ -65,7 +71,7 @@ window.workSpaceCandidatesSnapshot = () => {
       project: person.project || "",
       source: person.source || "",
       status: person.status || "",
-      statuses: candidateStatusChoices(person.status),
+      statuses: statusChoices(person.status),
       citizen: person.citizen || "",
       contract: person.contract || "",
       jump: candidateMark(person.jumpNo, person.jump),

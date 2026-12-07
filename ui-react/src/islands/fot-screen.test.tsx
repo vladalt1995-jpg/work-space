@@ -64,6 +64,30 @@ describe("stripe payroll screen", () => {
     root.remove();
   });
 
+  it("saves an amount only when it was edited", async () => {
+    const calls: { action: string; payload?: Record<string, unknown> }[] = [];
+    const host = window as unknown as Window & {
+      workSpaceFotSnapshot: () => FotScreenSnapshot;
+      workSpaceFotAct: (action: string, payload?: Record<string, unknown>) => void;
+    };
+    host.workSpaceFotSnapshot = sample;
+    host.workSpaceFotAct = (action, payload) => calls.push({ action, payload });
+    const root = document.createElement("div");
+    document.body.append(root);
+    await act(async () => { createRoot(root).render(<FotScreen />); });
+    const amount = root.querySelector("input[aria-label='ФОТ Склад']") as HTMLInputElement;
+    expect(amount.value).toBe("1000");
+    await act(async () => { amount.focus(); amount.blur(); });
+    expect(calls).toEqual([]);
+    await act(async () => {
+      amount.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(amount, "1250");
+      amount.blur();
+    });
+    expect(calls).toEqual([{ action: "fact", payload: { id: "fot-a", fact: "1250" } }]);
+    root.remove();
+  });
+
   it("keeps the classic payroll card until stripe is chosen", async () => {
     const host = window as unknown as Window & { workSpaceFotSnapshot: () => FotScreenSnapshot };
     host.workSpaceFotSnapshot = sample;

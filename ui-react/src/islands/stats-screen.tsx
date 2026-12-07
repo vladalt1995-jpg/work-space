@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
-import { ChartContainer, ChartTooltip, chartColor, type ChartConfig } from "../stripe/charts/chart";
+import { ChartContainer, ChartTooltip, chartColor, useSeriesMotion, type ChartConfig } from "../stripe/charts/chart";
 import { RiseItem, RiseList, useCalmMotion } from "../stripe/motion/primitives";
 import "./stats.css";
 
@@ -63,13 +63,14 @@ function Legend({ items }: { items: { key: string; label: string; value: number 
 }
 
 function Spark({ weeks, calm }: { weeks: StatsSnapshot["weeks"]; calm: boolean }) {
+  const series = useSeriesMotion();
   if (weeks.length < 2) return null;
   return (
     <div className="ws-spark">
       <ChartContainer config={chartConfig} label="Кандидаты за 8 недель">
         <AreaChart data={weeks} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
           <ChartTooltip animate={!calm} />
-          <Area dataKey="count" name="Кандидаты" type="monotone" stroke={chartColor("count")} fill={chartColor("count")} fillOpacity={0.16} strokeWidth={2} isAnimationActive={!calm} />
+          <Area dataKey="count" name="Кандидаты" type="monotone" stroke={chartColor("count")} fill={chartColor("count")} fillOpacity={0.16} strokeWidth={2} {...series} />
         </AreaChart>
       </ChartContainer>
     </div>
@@ -77,6 +78,7 @@ function Spark({ weeks, calm }: { weeks: StatsSnapshot["weeks"]; calm: boolean }
 }
 
 function OutcomeChart({ outcome, calm }: { outcome: StatsSnapshot["outcome"]; calm: boolean }) {
+  const series = useSeriesMotion();
   const parts = [
     { key: "hired", name: "Вышли на смену", value: outcome.hired },
     { key: "lost", name: "Не дошли", value: outcome.lost },
@@ -92,7 +94,7 @@ function OutcomeChart({ outcome, calm }: { outcome: StatsSnapshot["outcome"]; ca
           <ChartContainer config={chartConfig} label="Явка и статусы">
             <PieChart>
               <ChartTooltip animate={!calm} />
-              <Pie data={parts} dataKey="value" nameKey="name" innerRadius={58} outerRadius={78} paddingAngle={2} isAnimationActive={!calm}>
+              <Pie data={parts} dataKey="value" nameKey="name" innerRadius={58} outerRadius={78} paddingAngle={2} {...series}>
                 {parts.map((part) => <Cell key={part.key} fill={chartColor(part.key)} />)}
               </Pie>
             </PieChart>
@@ -106,6 +108,7 @@ function OutcomeChart({ outcome, calm }: { outcome: StatsSnapshot["outcome"]; ca
 }
 
 function Funnel({ rows, calm }: { rows: StatsSnapshot["funnel"]; calm: boolean }) {
+  const series = useSeriesMotion();
   return (
     <section className="ds-panel ws-funnel">
       <h2>Воронка обработки</h2>
@@ -116,7 +119,7 @@ function Funnel({ rows, calm }: { rows: StatsSnapshot["funnel"]; calm: boolean }
             <XAxis type="number" allowDecimals={false} tick={{ fill: "var(--ws-text-tertiary)", fontSize: 11 }} tickLine={false} axisLine={false} />
             <YAxis type="category" dataKey="stage" width={132} tick={{ fill: "var(--ws-text-secondary)", fontSize: 12 }} tickLine={false} axisLine={false} />
             <ChartTooltip animate={!calm} />
-            <Bar dataKey="count" name="Кандидаты" fill={chartColor("count")} radius={4} isAnimationActive={!calm} />
+            <Bar dataKey="count" name="Кандидаты" fill={chartColor("count")} radius={4} {...series} />
           </BarChart>
         </ChartContainer>
       ) : <p className="ds-muted">Нет этапов.</p>}
@@ -125,6 +128,7 @@ function Funnel({ rows, calm }: { rows: StatsSnapshot["funnel"]; calm: boolean }
 }
 
 function Compare({ rows, calm }: { rows: StatsSnapshot["compare"]; calm: boolean }) {
+  const series = useSeriesMotion();
   if (!rows.length) return null;
   return (
     <section className="ds-panel">
@@ -135,10 +139,10 @@ function Compare({ rows, calm }: { rows: StatsSnapshot["compare"]; calm: boolean
           <XAxis dataKey="label" tick={{ fill: "var(--ws-text-tertiary)", fontSize: 11 }} tickLine={false} axisLine={false} />
           <YAxis allowDecimals={false} width={36} tick={{ fill: "var(--ws-text-tertiary)", fontSize: 11 }} tickLine={false} axisLine={false} />
           <ChartTooltip animate={!calm} />
-          <Bar dataKey="hired" name="Вышли на смену" stackId="status" fill={chartColor("hired")} isAnimationActive={!calm} />
-          <Bar dataKey="lost" name="Не дошли" stackId="status" fill={chartColor("lost")} isAnimationActive={!calm} />
-          <Bar dataKey="refused" name="Отказ" stackId="status" fill={chartColor("refused")} isAnimationActive={!calm} />
-          <Bar dataKey="open" name="В работе" stackId="status" fill={chartColor("open")} radius={[4, 4, 0, 0]} isAnimationActive={!calm} />
+          <Bar dataKey="hired" name="Вышли на смену" stackId="status" fill={chartColor("hired")} {...series} />
+          <Bar dataKey="lost" name="Не дошли" stackId="status" fill={chartColor("lost")} {...series} />
+          <Bar dataKey="refused" name="Отказ" stackId="status" fill={chartColor("refused")} {...series} />
+          <Bar dataKey="open" name="В работе" stackId="status" fill={chartColor("open")} radius={[4, 4, 0, 0]} {...series} />
         </BarChart>
       </ChartContainer>
       <Legend items={[
@@ -185,9 +189,9 @@ function Tables({ tables }: { tables: StatsSnapshot["tables"] }) {
 
 export function StatsScreen() {
   const calm = useCalmMotion();
-  const [data, setData] = useState<StatsSnapshot>(empty);
+  const series = useSeriesMotion();
+  const [data, setData] = useState<StatsSnapshot>(read);
   useEffect(() => {
-    setData(read());
     const onScreen = () => setData(read());
     window.addEventListener("work-space-screen", onScreen);
     return () => window.removeEventListener("work-space-screen", onScreen);
@@ -238,7 +242,7 @@ export function StatsScreen() {
               <XAxis dataKey="name" tick={{ fill: "var(--ws-text-tertiary)", fontSize: 11 }} tickLine={false} axisLine={false} />
               <YAxis allowDecimals={false} width={32} tick={{ fill: "var(--ws-text-tertiary)", fontSize: 11 }} tickLine={false} axisLine={false} />
               <ChartTooltip animate={!calm} />
-              <Bar dataKey="value" name="События" radius={4} isAnimationActive={!calm}>
+              <Bar dataKey="value" name="События" radius={4} {...series}>
                 {data.internshipChart.map((item) => <Cell key={item.key} fill={chartColor(item.key)} />)}
               </Bar>
             </BarChart>

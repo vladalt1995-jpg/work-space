@@ -4,7 +4,7 @@ import { Badge } from "../stripe/components/Badge";
 import { Button } from "../stripe/components/Button";
 import { Card } from "../stripe/components/Card";
 import { Metric } from "../stripe/components/Metric";
-import { ChartContainer, ChartTooltip, chartColor, type ChartConfig } from "../stripe/charts/chart";
+import { ChartContainer, ChartTooltip, chartColor, useSeriesMotion, type ChartConfig } from "../stripe/charts/chart";
 import { RiseItem, RiseList, Swap, useCalmMotion } from "../stripe/motion/primitives";
 import "./today.css";
 
@@ -121,6 +121,7 @@ function intakePoints(values: number[]): { day: string; value: number }[] {
 
 function IntakeChart({ values }: { values?: number[] }) {
   const calm = useCalmMotion();
+  const series = useSeriesMotion();
   if (!values || values.length < 2) return <p className="ws-today-note">За 14 дней новых записей нет.</p>;
   return (
     <ChartContainer config={intakeConfig} label="Новые кандидаты за 14 дней">
@@ -129,7 +130,7 @@ function IntakeChart({ values }: { values?: number[] }) {
         <XAxis dataKey="day" interval="preserveStartEnd" tickLine={false} axisLine={false} />
         <YAxis allowDecimals={false} width={28} tickLine={false} axisLine={false} />
         <ChartTooltip animate={!calm} />
-        <Area dataKey="value" name="Новые" type="monotone" stroke={chartColor("value")} fill={chartColor("value")} fillOpacity={0.12} strokeWidth={2} dot={false} isAnimationActive={!calm} />
+        <Area dataKey="value" name="Новые" type="monotone" stroke={chartColor("value")} fill={chartColor("value")} fillOpacity={0.12} strokeWidth={2} dot={false} {...series} />
       </AreaChart>
     </ChartContainer>
   );
@@ -137,6 +138,7 @@ function IntakeChart({ values }: { values?: number[] }) {
 
 function FunnelChart({ funnel, onOpen }: { funnel: TodaySnapshot["funnel"]; onOpen: (status: string) => void }) {
   const calm = useCalmMotion();
+  const series = useSeriesMotion();
   if (!funnel.length) return <p className="ws-today-note">Воронка пока пустая.</p>;
   return (
     <>
@@ -146,7 +148,7 @@ function FunnelChart({ funnel, onOpen }: { funnel: TodaySnapshot["funnel"]; onOp
           <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} />
           <YAxis type="category" dataKey="status" width={112} tickLine={false} axisLine={false} />
           <ChartTooltip animate={!calm} />
-          <Bar dataKey="count" name="Кандидаты" radius={4} isAnimationActive={!calm}>
+          <Bar dataKey="count" name="Кандидаты" radius={4} {...series}>
             {funnel.map((item) => <Cell key={item.status} fill={item.color || chartColor("count")} />)}
           </Bar>
         </BarChart>
@@ -205,8 +207,11 @@ function TaskList({ data }: { data: TodaySnapshot }) {
 
 export function TodayScreen() {
   const api = page();
-  const [data, setData] = useState<TodaySnapshot>(emptyToday);
-  const [card, setCard] = useState<CardSnapshot | null>(null);
+  const [data, setData] = useState<TodaySnapshot>(api.today);
+  const [card, setCard] = useState<CardSnapshot | null>(() => {
+    const kept = api.kept();
+    return kept ? api.card(kept) : null;
+  });
   const summary = data.summary || emptyToday.summary!;
 
   function load(nextCard = api.kept()): void {
@@ -215,7 +220,6 @@ export function TodayScreen() {
   }
 
   useEffect(() => {
-    load();
     const onScreen = () => load();
     window.addEventListener("work-space-screen", onScreen);
     return () => window.removeEventListener("work-space-screen", onScreen);

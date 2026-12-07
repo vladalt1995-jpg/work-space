@@ -27,4 +27,10 @@ describe("stripe shell", () => {
     expect(glass).toContain('html[data-design="stripe"][data-scheme="light"] #ksb{background:#ffffff');
     expect(glass).toContain('html[data-design="stripe"][data-scheme="light"] dialog#kdlg{background:#ffffff');
   });
+
+  it("leaves no blur on any dialog or backdrop in stripe and keeps the classic frost", () => {
+    expect(glass).toContain("dialog.cdlg,dialog.kdlg,dialog#phdlg,dialog.cloud-conflicts{background:#34312ff7;backdrop-filter:blur(22px)");
+    expect(glass).toContain("dialog::backdrop{background:#11131873;backdrop-filter:blur(6px)}");
+    expect(glass).toContain('html[data-design="stripe"] dialog,html[data-design="stripe"] dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}');
+  });
 });
