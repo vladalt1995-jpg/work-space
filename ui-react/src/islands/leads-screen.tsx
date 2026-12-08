@@ -30,12 +30,22 @@ function act(action: string, payload: Record<string, unknown> = {}): void {
  */
 function CountField({ project }: { project: LeadProject }) {
   const field = useRef<HTMLInputElement>(null);
+  const dirty = useRef(false);
   useLayoutEffect(() => {
     const input = field.current;
     const current = String(project.headcount);
     if (input && document.activeElement !== input && input.value !== current) input.value = current;
   }, [project.headcount]);
-  return <input ref={field} type="number" min={0} data-lead-count={project.id} defaultValue={project.headcount} onChange={(event) => act("count", { id: project.id, headcount: event.target.value })} />;
+  return <input ref={field} type="number" min={0} data-lead-count={project.id} defaultValue={project.headcount}
+    onFocus={() => { dirty.current = false; }}
+    onBlur={(event) => {
+      if (!dirty.current) {
+        const current = String(project.headcount);
+        if (event.target.value !== current) event.target.value = current;
+      }
+      dirty.current = false;
+    }}
+    onChange={(event) => { dirty.current = true; act("count", { id: project.id, headcount: event.target.value }); }} />;
 }
 
 export function LeadsScreen() {
