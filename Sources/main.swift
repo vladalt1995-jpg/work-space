@@ -96,6 +96,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     var interfaceReady = false
     var pendingReminder: String?
     var lastReminderSignature = ""
+    let launchStarted = PerfJournal.now()
+    var pageStarted: TimeInterval?
+    var portalStarted: [Int: TimeInterval] = [:]
     let portalURLs = [1: "https://web.telegram.org/a/", 2: "https://web.max.ru/", 3: "https://web.whatsapp.com/"]
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -135,6 +138,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
                 }
             }
             recruiterBridge.start(directory: vault.directory)
+            PerfJournal.shared.start(directory: vault.directory, enabled: PerfJournal.storedEnabled(), build: Double(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0)
+            PerfJournal.shared.watchMainThread()
         } catch { fatalAlert(error.localizedDescription); return }
         UNUserNotificationCenter.current().delegate = self
         refreshMessengerPermission()
@@ -191,9 +196,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         workspace.setValue(false, forKey: "drawsBackground")
         guard let resource = Bundle.main.url(forResource: "workspace", withExtension: "html") else { fatalAlert("Не найден интерфейс приложения."); return }
         display(workspace)
+        pageStarted = PerfJournal.now()
         workspace.loadFileURL(resource, allowingReadAccessTo: resource.deletingLastPathComponent())
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        PerfJournal.shared.record("app.window", since: launchStarted)
     }
     func documentStore() throws -> DocumentStore {
         if let existing=candidateDocuments {return existing}
@@ -222,6 +229,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         dataMenu.addItem(withTitle: "Экспортировать JSON…", action: #selector(exportJSON), keyEquivalent: "e")
         dataMenu.addItem(withTitle: "Сохранить защищённую копию…", action: #selector(exportVault), keyEquivalent: "s")
         dataMenu.addItem(withTitle: "Показать автоматические копии", action: #selector(showBackups), keyEquivalent: "")
+        dataMenu.addItem(withTitle: "Показать журнал производительности", action: #selector(showPerformanceJournal), keyEquivalent: "")
         dataMenu.addItem(.separator())
         dataMenu.addItem(withTitle: "Разрешить напоминания о задачах…", action: #selector(enableNotifications), keyEquivalent: "")
         let editItem = NSMenuItem(); menu.addItem(editItem)
@@ -350,6 +358,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         attachPortalView(web,foreground:true)
     }
     @objc func switchTab() {
+        let started = PerfJournal.now()
+        defer { PerfJournal.shared.record("tab." + PerfJournal.tabName(tabs.selectedSegment), since: started) }
         if splitMode && MessengerSplit.clearsOnTab(tabs.selectedSegment) {exitSplit();return}
         if splitMode && MessengerSplit.panes(enabled:true).contains(tabs.selectedSegment) {
             ensurePortal(tabs.selectedSegment, activate:false)
@@ -410,6 +420,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         // Messenger metadata has a separate, constrained bridge.
         installMessengerObserver(config,index:index)
         let web = WKWebView(frame: container.bounds, configuration: config)
+        portalStarted[index] = PerfJournal.now()
         web.navigationDelegate = self; web.uiDelegate = self
         portals[index] = web; if activate { display(web) } else {attachPortalView(web,foreground:false)}
         if let url = URL(string: portalURLs[index]!) {
@@ -478,6 +489,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         }
     }
     func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!) {
+        if webView === workspace {
+            if let started=pageStarted {PerfJournal.shared.record("app.page-loaded",since:started)}
+        } else if let loaded=portals.first(where:{$0.value===webView})?.key,let started=portalStarted.removeValue(forKey:loaded) {
+            PerfJournal.shared.record("portal."+PerfJournal.tabName(loaded)+".loaded",since:started)
+        }
         guard let index=[1,3].first(where:{portals[$0]===webView}),let destination=portalDestinations.removeValue(forKey:index) else {return}
         navigatePortal(webView,index:index,destination:destination)
     }
@@ -491,7 +507,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     }
     @objc func reloadPage() {
         if splitMode { portals[1]?.reload(); portals[2]?.reload(); return }
-        if current === workspace { flush { success in if success { self.workspace.reload() } } }
+        if current === workspace { flush { success in if success { self.pageStarted = PerfJournal.now(); self.workspace.reload() } } }
         else { current?.reload() }
     }
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -620,10 +636,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         default: return "Сообщение не отправлено."
         }
     }
-    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage, replyHandler original: @escaping (Any?, String?) -> Void) {
         guard message.webView === workspace, message.frameInfo.isMainFrame,
               message.frameInfo.request.url?.isFileURL == true,
-              let body = message.body as? [String: Any], let action = body["action"] as? String else { replyHandler(nil, "Доступ запрещён"); return }
+              let body = message.body as? [String: Any], let action = body["action"] as? String else { original(nil, "Доступ запрещён"); return }
+        // Every answer goes through here, so a slow native operation leaves a line in the performance journal.
+        let received = PerfJournal.now()
+        let replyHandler: (Any?, String?) -> Void = { value, error in
+            if let name = PerfJournal.bridgeName(action) { PerfJournal.shared.record(name, since: received, slowOnly: true) }
+            original(value, error)
+        }
         switch action {
         case "candidateCall":
             workspace.evaluateJavaScript("typeof LOCK !== 'undefined' && !LOCK.locked"){value,error in
@@ -793,6 +815,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
                 rows.append(["kind":kind,"count":min(count,1000000),"at":ISO8601DateFormatter().string(from:Date())]);rows=Array(rows.suffix(30));UserDefaults.standard.set(rows,forKey:"workspaceSyncJournal")
             }
             replyHandler(rows,nil)
+        case "perfJournal":
+            if let enabled=body["enabled"] as? Bool {UserDefaults.standard.set(enabled,forKey:PerfJournal.defaultsKey);PerfJournal.shared.setEnabled(enabled)}
+            replyHandler(PerfJournal.shared.status(),nil)
+        case "perfLog":
+            replyHandler(["accepted":PerfJournal.shared.ingest(body["events"])],nil)
+        case "perfReveal":
+            showPerformanceJournal();replyHandler(["ok":true],nil)
         case "fotComposition":
             if let visible=body["visible"] as? Bool {UserDefaults.standard.set(visible,forKey:"workspaceFotComposition")}
             let visible=UserDefaults.standard.object(forKey:"workspaceFotComposition") as? Bool ?? true
@@ -830,8 +859,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         case "appearance":
             guard let name=body["palette"] as? String,ShellChoice.chromePalettes.contains(name) else { replyHandler(nil,"Неизвестное оформление");return }
             applyChrome(name);replyHandler(["ok":true],nil)
-        case "ready": workspaceReady = true; replyHandler(["ok": true], nil)
+        case "ready":
+            workspaceReady = true
+            if let started=pageStarted {PerfJournal.shared.record("app.base-ready",since:started)}
+            replyHandler(["ok": true], nil)
         case "uiReady":
+            if let started=pageStarted {
+                PerfJournal.shared.record("app.ui-ready",since:started);pageStarted=nil
+                if let megabytes=PerfJournal.residentMegabytes() {PerfJournal.shared.record("memory.app",["mb":megabytes])}
+            }
             if !messengersStarted {
                 messengersStarted=true
                 for index in 1...3 {DispatchQueue.main.asyncAfter(deadline:.now()+Double(index)) {self.ensurePortal(index,activate:false)}}
@@ -1054,6 +1090,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         }
     }
     @objc func showBackups() { NSWorkspace.shared.open(vault.backups) }
+    @objc func showPerformanceJournal() {
+        PerfJournal.shared.drain()
+        guard let file=PerfJournal.shared.fileURL,FileManager.default.fileExists(atPath:file.path) else {showError("Журнал производительности пока пуст. Он появится после первых записей.");return}
+        NSWorkspace.shared.activateFileViewerSelecting([file])
+    }
     @objc func enableNotifications() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
             DispatchQueue.main.async {
