@@ -99,6 +99,14 @@ enum ShellChoice {
         if let scheme = choice["scheme"] { lines.append(fill("workspace.colorScheme", scheme)) }
         return lines.isEmpty ? nil : "try{" + lines.joined() + "}catch(e){}"
     }
+    /// Palettes the top bar accepts: five classic ones and two for the stripe shell.
+    static let chromePalettes = ["light", "graphite", "indigo", "emerald", "amber", "stripe-light", "stripe-dark"]
+    /// Top bar palette for a stored stripe choice. Nil means the classic palette decides.
+    static func chromePalette(_ stored: [String: Any]?) -> String? {
+        let choice = clean(stored)
+        guard choice["design"] == "stripe" else { return nil }
+        return choice["scheme"] == "dark" ? "stripe-dark" : "stripe-light"
+    }
     private static func fill(_ key: String, _ value: String) -> String {
         "if(!localStorage.getItem('" + key + "'))localStorage.setItem('" + key + "','" + value + "');"
     }

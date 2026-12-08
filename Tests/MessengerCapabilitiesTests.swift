@@ -41,6 +41,9 @@ final class Runner:NSObject,WKNavigationDelegate {
   precondition(ShellChoice.merged(stored:["design":"stripe"],request:["action":"designSave","scheme":"dark"])==["design":"stripe","scheme":"dark"])
   precondition(ShellChoice.merged(stored:["design":"stripe","scheme":"dark"],request:["design":"classic"])==["design":"classic","scheme":"dark"])
   precondition(ShellChoice.merged(stored:nil,request:["design":"neon"])==nil && ShellChoice.merged(stored:nil,request:["scheme":true])==nil)
+  precondition(ShellChoice.chromePalette(nil)==nil && ShellChoice.chromePalette(["design":"classic","scheme":"dark"])==nil)
+  precondition(ShellChoice.chromePalette(["design":"stripe"])=="stripe-light" && ShellChoice.chromePalette(["design":"stripe","scheme":"dark"])=="stripe-dark")
+  precondition(ShellChoice.chromePalettes.contains("stripe-light") && ShellChoice.chromePalettes.contains("stripe-dark") && ShellChoice.chromePalettes.contains("graphite") && !ShellChoice.chromePalettes.contains("neon"))
   precondition(ShellChoice.startScript(nil)==nil && ShellChoice.startScript(["design":"');alert(1);('"])==nil)
   precondition(ShellChoice.startScript(["design":"stripe","scheme":"dark"])=="try{if(!localStorage.getItem('workspace.designSystem'))localStorage.setItem('workspace.designSystem','stripe');if(!localStorage.getItem('workspace.colorScheme'))localStorage.setItem('workspace.colorScheme','dark');}catch(e){}")
   if case .pair(let left)=MessengerSplit.layout(width:1280,fraction:MessengerSplit.defaultFraction) {

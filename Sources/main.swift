@@ -178,7 +178,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         chromeLine=NSView();chromeLine.wantsLayer=true
         [bar,container,chromeLine].forEach { $0.translatesAutoresizingMaskIntoConstraints=false;root.addSubview($0) }
         NSLayoutConstraint.activate([bar.leadingAnchor.constraint(equalTo:root.leadingAnchor),bar.trailingAnchor.constraint(equalTo:root.trailingAnchor),bar.topAnchor.constraint(equalTo:root.topAnchor),bar.heightAnchor.constraint(equalToConstant:56),container.topAnchor.constraint(equalTo:bar.bottomAnchor),container.leadingAnchor.constraint(equalTo:root.leadingAnchor),container.trailingAnchor.constraint(equalTo:root.trailingAnchor),container.bottomAnchor.constraint(equalTo:root.bottomAnchor),chromeLine.leadingAnchor.constraint(equalTo:root.leadingAnchor),chromeLine.trailingAnchor.constraint(equalTo:root.trailingAnchor),chromeLine.bottomAnchor.constraint(equalTo:bar.bottomAnchor),chromeLine.heightAnchor.constraint(equalToConstant:1)])
-        applyChrome("light")
+        applyChrome(ShellChoice.chromePalette(UserDefaults.standard.dictionary(forKey:ShellChoice.defaultsKey)) ?? "light")
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "platform")
@@ -828,7 +828,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             }
             replyHandler(ShellChoice.clean(UserDefaults.standard.dictionary(forKey:ShellChoice.defaultsKey)),nil)
         case "appearance":
-            guard let name=body["palette"] as? String,["light","graphite","indigo","emerald","amber"].contains(name) else { replyHandler(nil,"Неизвестное оформление");return }
+            guard let name=body["palette"] as? String,ShellChoice.chromePalettes.contains(name) else { replyHandler(nil,"Неизвестное оформление");return }
             applyChrome(name);replyHandler(["ok":true],nil)
         case "ready": workspaceReady = true; replyHandler(["ok": true], nil)
         case "uiReady":
