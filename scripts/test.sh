@@ -37,6 +37,9 @@ xcrun swiftc -swift-version 5 -O -module-cache-path "$APP_ROOT/build/module-cach
 xcrun swiftc -swift-version 5 -O -module-cache-path "$APP_ROOT/build/module-cache" "$APP_ROOT/Sources/MessengerState.swift" "$APP_ROOT/Tests/MessengerStateTests.swift" -o "$APP_ROOT/build/messenger-state-tests"
 "$APP_ROOT/build/messenger-state-tests"
 
+xcrun swiftc -swift-version 5 -O -module-cache-path "$APP_ROOT/build/module-cache" "$APP_ROOT/Sources/PerfJournal.swift" "$APP_ROOT/Tests/PerfJournalTests.swift" -o "$APP_ROOT/build/perf-journal-tests"
+"$APP_ROOT/build/perf-journal-tests"
+
 python3 "$APP_ROOT/Tests/notification_audio.py" "$APP_ROOT/build/Work Space.app/Contents/Resources"
 xcrun swiftc -swift-version 5 -O -module-cache-path "$APP_ROOT/build/module-cache" "$APP_ROOT/Sources/NotificationAudio.swift" "$APP_ROOT/Tests/NotificationAudioTests.swift" -framework AppKit -framework UserNotifications -o "$APP_ROOT/build/notification-audio-tests"
 "$APP_ROOT/build/notification-audio-tests" "$APP_ROOT/build/Work Space.app/Contents/Resources"
