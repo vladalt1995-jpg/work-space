@@ -36,6 +36,13 @@ final class Runner:NSObject,WKNavigationDelegate {
   precondition(TabShortcut.keyEquivalent(tab:4).isEmpty && TabShortcut.keyEquivalent(tab:-1).isEmpty)
   precondition(TabShortcut.hint(tab:0)=="⌘1" && TabShortcut.hint(tab:3)=="⌘4" && TabShortcut.hint(tab:9).isEmpty)
   precondition(MessengerSplit.panes(enabled:true).allSatisfy{!TabShortcut.keyEquivalent(tab:$0).isEmpty})
+  precondition(ShellChoice.clean(nil).isEmpty && ShellChoice.clean(["design":"neon","scheme":7]).isEmpty)
+  precondition(ShellChoice.clean(["design":"stripe","scheme":"dark","extra":"x"])==["design":"stripe","scheme":"dark"])
+  precondition(ShellChoice.merged(stored:["design":"stripe"],request:["action":"designSave","scheme":"dark"])==["design":"stripe","scheme":"dark"])
+  precondition(ShellChoice.merged(stored:["design":"stripe","scheme":"dark"],request:["design":"classic"])==["design":"classic","scheme":"dark"])
+  precondition(ShellChoice.merged(stored:nil,request:["design":"neon"])==nil && ShellChoice.merged(stored:nil,request:["scheme":true])==nil)
+  precondition(ShellChoice.startScript(nil)==nil && ShellChoice.startScript(["design":"');alert(1);('"])==nil)
+  precondition(ShellChoice.startScript(["design":"stripe","scheme":"dark"])=="try{if(!localStorage.getItem('workspace.designSystem'))localStorage.setItem('workspace.designSystem','stripe');if(!localStorage.getItem('workspace.colorScheme'))localStorage.setItem('workspace.colorScheme','dark');}catch(e){}")
   if case .pair(let left)=MessengerSplit.layout(width:1280,fraction:MessengerSplit.defaultFraction) {
     precondition(left>=MessengerSplit.minimumPane)
     precondition(1280-left-MessengerSplit.divider>=MessengerSplit.minimumPane)

@@ -63,3 +63,43 @@ enum TabShortcut {
         return digit.isEmpty ? "" : "⌘" + digit
     }
 }
+
+/// Classic or stripe, light or dark. Kept in UserDefaults on this Mac: the workspace WebKit
+/// store is not persistent, and the choice must not travel with the shared base.
+enum ShellChoice {
+    static let defaultsKey = "workspaceDesign"
+    static let designs = ["classic", "stripe"]
+    static let schemes = ["light", "dark"]
+    /// Known values only; anything else is dropped.
+    static func clean(_ raw: [String: Any]?) -> [String: String] {
+        var result: [String: String] = [:]
+        if let design = raw?["design"] as? String, designs.contains(design) { result["design"] = design }
+        if let scheme = raw?["scheme"] as? String, schemes.contains(scheme) { result["scheme"] = scheme }
+        return result
+    }
+    /// A save request on top of what is stored. Nil when a sent value is not a known one.
+    static func merged(stored: [String: Any]?, request: [String: Any]) -> [String: String]? {
+        var result = clean(stored)
+        if let sent = request["design"] {
+            guard let design = sent as? String, designs.contains(design) else { return nil }
+            result["design"] = design
+        }
+        if let sent = request["scheme"] {
+            guard let scheme = sent as? String, schemes.contains(scheme) else { return nil }
+            result["scheme"] = scheme
+        }
+        return result
+    }
+    /// Runs before the page scripts. Fills localStorage only where the page has no value yet,
+    /// so a choice made in this session survives a reload of the page.
+    static func startScript(_ stored: [String: Any]?) -> String? {
+        let choice = clean(stored)
+        var lines: [String] = []
+        if let design = choice["design"] { lines.append(fill("workspace.designSystem", design)) }
+        if let scheme = choice["scheme"] { lines.append(fill("workspace.colorScheme", scheme)) }
+        return lines.isEmpty ? nil : "try{" + lines.joined() + "}catch(e){}"
+    }
+    private static func fill(_ key: String, _ value: String) -> String {
+        "if(!localStorage.getItem('" + key + "'))localStorage.setItem('" + key + "','" + value + "');"
+    }
+}

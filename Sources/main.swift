@@ -182,6 +182,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "platform")
+        if let script=ShellChoice.startScript(UserDefaults.standard.dictionary(forKey:ShellChoice.defaultsKey)) {
+            config.userContentController.addUserScript(WKUserScript(source:script,injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        }
         workspace = WKWebView(frame: .zero, configuration: config)
         WorkspaceTyping.disableReplacement(on: workspace)
         workspace.navigationDelegate = self; workspace.uiDelegate = self
@@ -818,6 +821,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             if motion["effect"] as? String != "none" {motion["effect"]="reference"}
             UserDefaults.standard.set(motion,forKey:"workspaceMotion")
             replyHandler(motion,nil)
+        case "designSettings", "designSave":
+            if action == "designSave" {
+                guard let choice=ShellChoice.merged(stored:UserDefaults.standard.dictionary(forKey:ShellChoice.defaultsKey),request:body) else {replyHandler(nil,"Неизвестный интерфейс или тема");return}
+                UserDefaults.standard.set(choice,forKey:ShellChoice.defaultsKey)
+            }
+            replyHandler(ShellChoice.clean(UserDefaults.standard.dictionary(forKey:ShellChoice.defaultsKey)),nil)
         case "appearance":
             guard let name=body["palette"] as? String,["light","graphite","indigo","emerald","amber"].contains(name) else { replyHandler(nil,"Неизвестное оформление");return }
             applyChrome(name);replyHandler(["ok":true],nil)
