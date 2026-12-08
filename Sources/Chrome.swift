@@ -87,7 +87,7 @@ final class ChromeTabs: NSStackView {
         let messengerWidth=labels.dropFirst().map {ceil(($0 as NSString).size(withAttributes:[.font:NSFont.systemFont(ofSize:12,weight:.semibold)]).width)+89}.max() ?? 150
         for (index,label) in labels.enumerated() {
             let button=ChromeButton(title:label,symbol:["square.grid.2x2","paperplane","bubble.left.and.bubble.right","phone.bubble"][index],target:self,action:#selector(selectTab(_:)),badge:index != 0,width:index == 0 ? nil : messengerWidth)
-            button.tag=index;button.toolTip=index == 0 ? "Рабочее пространство" : label+" · веб-версия"
+            button.tag=index;button.toolTip=(index == 0 ? "Рабочее пространство" : label+" · веб-версия")+" · "+TabShortcut.hint(tab:index)
             buttons.append(button);addArrangedSubview(button)
         }
         setAccessibilityLabel("Рабочее пространство и мессенджеры");updateSelection()
@@ -97,7 +97,7 @@ final class ChromeTabs: NSStackView {
         let button=buttons[index];button.unread=count;button.unreadStale=stale;button.needsDisplay=true
         let label=unit == "chats" ? "непрочитанных чатов" : unit == "messages" ? "непрочитанных сообщений" : "непрочитано"
         let text=button.title+(index == 1 ? " · папка «Новые» · " : index == 2 ? " · папка «Новые сообщения» · " : " · ")+(count.map {"\($0) \(label)"} ?? "счётчик ещё не получен")+(stale ? " · нет актуального подключения" : "")
-        button.toolTip=text;button.setAccessibilityLabel(text)
+        button.toolTip=text+" · "+TabShortcut.hint(tab:index);button.setAccessibilityLabel(text)
     }
     func apply(_ palette:ChromePalette) { buttons.forEach { $0.palette=palette } }
     private func updateSelection() { for (index,button) in buttons.enumerated() { button.selected=index == selectedSegment } }

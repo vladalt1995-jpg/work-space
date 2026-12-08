@@ -31,6 +31,11 @@ final class Runner:NSObject,WKNavigationDelegate {
   precondition(MessengerSplit.clearsOnTab(0)&&MessengerSplit.clearsOnTab(3))
   precondition(!MessengerSplit.clearsOnTab(1) && !MessengerSplit.clearsOnTab(2))
   precondition(MessengerSplit.minimumPane>=380 && MessengerSplit.minimumPane<=420)
+  precondition(TabShortcut.titles==["Work Space","Telegram","MAX","WhatsApp"])
+  precondition((0...3).map{TabShortcut.keyEquivalent(tab:$0)}==["1","2","3","4"])
+  precondition(TabShortcut.keyEquivalent(tab:4).isEmpty && TabShortcut.keyEquivalent(tab:-1).isEmpty)
+  precondition(TabShortcut.hint(tab:0)=="⌘1" && TabShortcut.hint(tab:3)=="⌘4" && TabShortcut.hint(tab:9).isEmpty)
+  precondition(MessengerSplit.panes(enabled:true).allSatisfy{!TabShortcut.keyEquivalent(tab:$0).isEmpty})
   if case .pair(let left)=MessengerSplit.layout(width:1280,fraction:MessengerSplit.defaultFraction) {
     precondition(left>=MessengerSplit.minimumPane)
     precondition(1280-left-MessengerSplit.divider>=MessengerSplit.minimumPane)
