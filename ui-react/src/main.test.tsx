@@ -14,8 +14,14 @@ describe("island mount", () => {
     page.workSpaceLeadsSnapshot = () => ({ projects: [{ id: "p1", name: "Склад", headcount: 2, open: true }], openCount: 1, closedCount: 0, headcount: 2 });
     document.body.innerHTML = '<div id="app"><div id="ws-leads-root"></div></div>';
     const app = document.getElementById("app") as HTMLElement;
+    const mounts: [string, number][] = [];
+    (page as Page & { workSpacePerf?: { mount: (id: string, ms: number) => void } }).workSpacePerf = { mount: (id, ms) => { mounts.push([id, ms]); } };
 
     await import("./main");
+    // The performance journal gets the root id and a duration, nothing from the snapshot.
+    expect(mounts.map(([id]) => id)).toEqual(["ws-leads-root"]);
+    expect(mounts[0][1]).toBeGreaterThanOrEqual(0);
+    expect(JSON.stringify(mounts)).not.toContain("Склад");
     expect(document.documentElement.dataset.design).toBe("stripe");
     expect(firstKpi()?.textContent).toContain("Открыто");
     expect(firstKpi()?.style.opacity).toBe("0");

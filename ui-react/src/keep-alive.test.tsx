@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { DESIGN_STORAGE_KEY } from "./stripe/theme/types";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -15,7 +15,7 @@ type Page = Window & {
   workSpaceLeadsAct?: (action: string, payload?: Record<string, unknown>) => void;
 };
 
-const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+const settled = (check: () => void) => vi.waitFor(check, { timeout: 2000, interval: 10 });
 
 describe("refresh without rebuilding the island", () => {
   it("keeps the leads screen, its focus and its typing while the data changes", async () => {
@@ -52,32 +52,29 @@ describe("refresh without rebuilding the island", () => {
     name.focus();
     projects[0].headcount = 5;
     render();
-    await tick();
+    await settled(() => expect(root.textContent).toContain("Людей в открытых5"));
     expect(document.getElementById("ws-leads-root")).toBe(root);
     expect(root.querySelector("tbody tr")).toBe(firstRow);
     expect(root.querySelector("#lead-name")).toBe(name);
     expect(name.value).toBe("Новый");
     expect(document.activeElement).toBe(name);
-    expect(root.textContent).toContain("Людей в открытых5");
     // The count came from elsewhere (cloud sync, import): the field shows it, not the number it was mounted with.
     const people = root.querySelector("[data-lead-count='p1']") as HTMLInputElement;
-    expect(people.value).toBe("5");
+    await settled(() => expect(people.value).toBe("5"));
     // A field the person is typing in keeps what they typed until they finish.
     people.focus();
     people.value = "9";
     projects[0].headcount = 3;
     render();
-    await tick();
+    await settled(() => expect(root.textContent).toContain("Людей в открытых3"));
     expect(root.querySelector("[data-lead-count='p1']")).toBe(people);
     expect(people.value).toBe("9");
-    expect(root.textContent).toContain("Людей в открытых3");
     // Leaving the field shows the count that arrived meanwhile: the field and the total agree.
     name.focus();
-    expect(people.value).toBe("3");
+    await settled(() => expect(people.value).toBe("3"));
     projects[0].headcount = 5;
     render();
-    await tick();
-    expect(people.value).toBe("5");
+    await settled(() => expect(people.value).toBe("5"));
     expect(app.querySelectorAll(":scope > .phead").length).toBe(1);
     expect(app.firstElementChild?.textContent).toBe("Открытых проектов: 1");
 
@@ -85,18 +82,17 @@ describe("refresh without rebuilding the island", () => {
     name.value = "Склад Б";
     count.value = "4";
     (root.querySelector("button.ds-primary") as HTMLButtonElement).click();
-    await tick();
+    await settled(() => expect(root.querySelectorAll("tbody tr").length).toBe(2));
     expect(projects.map((item) => item.name)).toEqual(["Склад", "Склад Б"]);
-    expect(root.querySelectorAll("tbody tr").length).toBe(2);
     expect(root.querySelector("tbody tr")).toBe(firstRow);
-    expect(name.value).toBe("");
+    await settled(() => expect(name.value).toBe(""));
     expect(count.value).toBe("1");
     expect(app.querySelectorAll(":scope > .phead").length).toBe(1);
 
     // An empty name adds nothing and leaves the typed count alone.
     count.value = "7";
     (root.querySelector("button.ds-primary") as HTMLButtonElement).click();
-    await tick();
+    await new Promise((resolve) => setTimeout(resolve, 50));
     expect(projects.length).toBe(2);
     expect(count.value).toBe("7");
   });

@@ -59,7 +59,7 @@ import plistlib,sys
 info = {
  'CFBundleExecutable':'WorkPlatform','CFBundleIdentifier':'local.workplatform.mac.v1',
  'CFBundleName':'Work Space','CFBundleDisplayName':'Work Space',
- 'CFBundlePackageType':'APPL','CFBundleShortVersionString':'1.9.1','CFBundleVersion':'191',
+ 'CFBundlePackageType':'APPL','CFBundleShortVersionString':'1.9.5','CFBundleVersion':'195',
  'CFBundleIconFile':'WorkSpace.icns',
  'LSMinimumSystemVersion':'14.0','NSHighResolutionCapable':True,
  'NSPrincipalClass':'NSApplication',
@@ -71,7 +71,7 @@ with open(sys.argv[1],'wb') as f:plistlib.dump(info,f)
 PY
 xcrun swiftc -swift-version 5 -O -module-cache-path "$APP_ROOT/build/module-cache" \
   -target arm64-apple-macosx14.0 \
-  "$APP_ROOT/Sources/TelegramPrototype.swift" "$APP_ROOT/Sources/Vault.swift" "$APP_ROOT/Sources/PortalIdentity.swift" "$APP_ROOT/Sources/MessengerFiles.swift" "$APP_ROOT/Sources/MessengerFileCore.swift" "$APP_ROOT/Sources/Chrome.swift" "$APP_ROOT/Sources/DocumentStore.swift" "$APP_ROOT/Sources/NotificationAudio.swift" "$APP_ROOT/Sources/MessengerState.swift" "$APP_ROOT/Sources/MessengerNotifications.swift" "$APP_ROOT/Sources/CloudStore.swift" "$APP_ROOT/Sources/MediaImporter.swift" "$APP_ROOT/Sources/FileStore.swift" "$APP_ROOT/Sources/FileDrag.swift" "$APP_ROOT/Sources/ScriptRelay.swift" "$APP_ROOT/Sources/UpdateCore.swift" "$APP_ROOT/Sources/UpdateManager.swift" "$APP_ROOT/Sources/GrokMCP.swift" "$APP_ROOT/Sources/WorkspaceTyping.swift" "$APP_ROOT/Sources/CandidateCall.swift" "$APP_ROOT/Sources/WorkspaceSnapshot.swift" "$APP_ROOT/Sources/LocalReadAPI.swift" "$APP_ROOT/Sources/RecruiterBridge.swift" "$APP_ROOT/Sources/main.swift" \
+  "$APP_ROOT/Sources/TelegramPrototype.swift" "$APP_ROOT/Sources/Vault.swift" "$APP_ROOT/Sources/PortalIdentity.swift" "$APP_ROOT/Sources/PerfJournal.swift" "$APP_ROOT/Sources/MessengerFiles.swift" "$APP_ROOT/Sources/MessengerFileCore.swift" "$APP_ROOT/Sources/Chrome.swift" "$APP_ROOT/Sources/DocumentStore.swift" "$APP_ROOT/Sources/NotificationAudio.swift" "$APP_ROOT/Sources/MessengerState.swift" "$APP_ROOT/Sources/MessengerNotifications.swift" "$APP_ROOT/Sources/CloudStore.swift" "$APP_ROOT/Sources/MediaImporter.swift" "$APP_ROOT/Sources/FileStore.swift" "$APP_ROOT/Sources/FileDrag.swift" "$APP_ROOT/Sources/ScriptRelay.swift" "$APP_ROOT/Sources/UpdateCore.swift" "$APP_ROOT/Sources/UpdateManager.swift" "$APP_ROOT/Sources/GrokMCP.swift" "$APP_ROOT/Sources/WorkspaceTyping.swift" "$APP_ROOT/Sources/CandidateCall.swift" "$APP_ROOT/Sources/WorkspaceSnapshot.swift" "$APP_ROOT/Sources/LocalReadAPI.swift" "$APP_ROOT/Sources/RecruiterBridge.swift" "$APP_ROOT/Sources/main.swift" \
   -framework AVFoundation -framework Cocoa -framework WebKit -framework CryptoKit -framework Security -framework UserNotifications -framework ImageIO \
   -o "$APP_BUNDLE/Contents/MacOS/WorkPlatform"
 if [[ -f "$APP_ROOT/TelegramPrototype/td-build/libtdjson.dylib" ]]; then
