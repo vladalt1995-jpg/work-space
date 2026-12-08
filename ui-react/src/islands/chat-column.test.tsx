@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ChatColumn } from "./chat-column";
+import { StripeChat } from "../stripe/screens";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -45,6 +46,34 @@ describe("messenger column", () => {
     expect(shell).not.toContain("MessengerContext");
     expect(chats).not.toContain("stage:ctx.stage");
     expect(chats).toContain("nativeBridge('openMessenger',{index:ChatLinks.services[key].index,url})");
+    host.remove();
+  });
+
+  it("offers «Отвязать» in the stripe card for a linked or stale chat and sends the existing command", async () => {
+    const calls: string[][] = [];
+    const page = window as Window & {
+      workSpaceChatColumn?: (id: string, kind: string) => unknown;
+      workSpaceChatCommand?: (id: string, kind: string, key: string, command: string) => void;
+    };
+    page.workSpaceChatColumn = () => ({ services: [
+      { key: "telegram", title: "Telegram", linked: true, stale: false },
+      { key: "max", title: "MAX", linked: false, stale: true },
+      { key: "whatsapp", title: "WhatsApp", linked: false, stale: false },
+    ] });
+    page.workSpaceChatCommand = (...args) => { calls.push(args); };
+    const host = document.createElement("div");
+    document.body.append(host);
+    await act(async () => { createRoot(host).render(<StripeChat person="person-1" kind="staff" />); });
+    const rows = [...host.querySelectorAll("tbody tr")];
+    const unlink = (row: Element) => [...row.querySelectorAll("button")].find((button) => button.textContent === "Отвязать");
+    expect(rows.length).toBe(3);
+    expect(unlink(rows[0])).toBeDefined();
+    expect(unlink(rows[1])).toBeDefined();
+    expect(unlink(rows[2])).toBeUndefined();
+    await act(async () => { unlink(rows[0])?.click(); });
+    expect(calls).toEqual([["person-1", "staff", "telegram", "remove"]]);
+    const chats = readFileSync(join(appRoot, "Resources/chats.js"), "utf8");
+    expect(chats).toContain("else if(command==='remove'){if(!confirm('Убрать связь с '");
     host.remove();
   });
 });
