@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, chartColor, useSeriesMotion, type ChartConfig } from "../stripe/charts/chart";
 import { RiseItem, RiseList, useCalmMotion } from "../stripe/motion/primitives";
@@ -22,6 +22,20 @@ function read(): LeadsSnapshot {
 
 function act(action: string, payload: Record<string, unknown> = {}): void {
   (window as Host).workSpaceLeadsAct?.(action, payload);
+}
+
+/**
+ * The screen stays mounted across refresh(), so a count changed elsewhere (cloud sync, import)
+ * has to reach the field. A field the person is typing in is left alone.
+ */
+function CountField({ project }: { project: LeadProject }) {
+  const field = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    const input = field.current;
+    const current = String(project.headcount);
+    if (input && document.activeElement !== input && input.value !== current) input.value = current;
+  }, [project.headcount]);
+  return <input ref={field} type="number" min={0} data-lead-count={project.id} defaultValue={project.headcount} onChange={(event) => act("count", { id: project.id, headcount: event.target.value })} />;
 }
 
 export function LeadsScreen() {
@@ -82,7 +96,7 @@ export function LeadsScreen() {
               {data.projects.length ? data.projects.map((project) => (
                 <tr key={project.id}>
                   <td>{project.name}</td>
-                  <td><input type="number" min={0} data-lead-count={project.id} defaultValue={project.headcount} onChange={(event) => act("count", { id: project.id, headcount: event.target.value })} /></td>
+                  <td><CountField project={project} /></td>
                   <td><input type="checkbox" data-lead-open={project.id} checked={project.open} onChange={(event) => act("open", { id: project.id, open: event.target.checked })} aria-label={`Набор ${project.name}`} /></td>
                   <td>{project.open ? "открыт" : "закрыт"}</td>
                 </tr>

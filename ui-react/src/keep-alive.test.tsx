@@ -59,6 +59,23 @@ describe("refresh without rebuilding the island", () => {
     expect(name.value).toBe("Новый");
     expect(document.activeElement).toBe(name);
     expect(root.textContent).toContain("Людей в открытых5");
+    // The count came from elsewhere (cloud sync, import): the field shows it, not the number it was mounted with.
+    const people = root.querySelector("[data-lead-count='p1']") as HTMLInputElement;
+    expect(people.value).toBe("5");
+    // A field the person is typing in keeps what they typed until they finish.
+    people.focus();
+    people.value = "9";
+    projects[0].headcount = 3;
+    render();
+    await tick();
+    expect(root.querySelector("[data-lead-count='p1']")).toBe(people);
+    expect(people.value).toBe("9");
+    expect(root.textContent).toContain("Людей в открытых3");
+    name.focus();
+    projects[0].headcount = 5;
+    render();
+    await tick();
+    expect(people.value).toBe("5");
     expect(app.querySelectorAll(":scope > .phead").length).toBe(1);
     expect(app.firstElementChild?.textContent).toBe("Открытых проектов: 1");
 
