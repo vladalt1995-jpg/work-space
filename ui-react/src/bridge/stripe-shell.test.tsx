@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRoot } from "react-dom/client";
@@ -27,13 +27,14 @@ function load(saved: unknown, options: { fail?: boolean; palette?: string; ready
     return Promise.resolve(action === "designSettings" ? saved : { ok: true });
   };
   const legacyInit = async () => { order.push("legacy-init"); return "ready"; };
-  const run = new Function("init", "nativeBridge", "curPal", "nativeReady", source + "\nreturn { init, chromePalette };");
+  const run = new Function("init", "nativeBridge", "curPal", "nativeReady", "$", source + "\nreturn { init, chromePalette };");
+  const find = (selector: string) => document.querySelector(selector);
   const add = window.addEventListener.bind(window);
   window.addEventListener = ((type: string, listener: EventListener) => {
     if (type === "workspace-settings") listeners.push(listener);
     add(type, listener);
   }) as typeof window.addEventListener;
-  const { init, chromePalette } = run(legacyInit, nativeBridge, () => options.palette || "graphite", options.ready !== false) as Pick<Shell, "init" | "chromePalette">;
+  const { init, chromePalette } = run(legacyInit, nativeBridge, () => options.palette || "graphite", options.ready !== false, find) as Pick<Shell, "init" | "chromePalette">;
   window.addEventListener = add;
   return { init, chromePalette, calls, order };
 }
@@ -135,5 +136,41 @@ describe("native top bar palette", () => {
     localStorage.setItem(DESIGN_STORAGE_KEY, "stripe");
     announce({ design: "stripe" });
     expect(palettes(shell)).toEqual([]);
+  });
+});
+
+describe("stripe screen host", () => {
+  type Page = Window & { workSpaceIslandHost?: (screen: string, id: string) => void; workSpacePaint?: () => void };
+
+  it("drops the handlers a classic section left on #app before the island mounts", () => {
+    load({});
+    document.body.innerHTML = '<div id="app"><section class="card">classic</section></div>';
+    const app = document.getElementById("app") as HTMLElement;
+    const seen: string[] = [];
+    app.onclick = () => seen.push("classic-click");
+    app.onchange = () => seen.push("classic-change");
+    const page = window as Page;
+    page.workSpacePaint = () => seen.push("paint:" + (app.firstElementChild?.id || ""));
+    page.workSpaceIslandHost?.("scripts", "ws-scripts-root");
+    expect(app.onclick).toBeNull();
+    expect(app.onchange).toBeNull();
+    expect(app.dataset.screen).toBe("scripts");
+    expect(app.innerHTML).toBe('<div id="ws-scripts-root"></div>');
+    (app.firstElementChild as HTMLElement).click();
+    app.firstElementChild?.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(seen).toEqual(["paint:ws-scripts-root"]);
+    delete page.workSpacePaint;
+  });
+
+  it("is the only way a screen bridge puts its root into #app", () => {
+    const resources = join(appRoot, "Resources");
+    const bridges = readdirSync(resources).filter((name) => name.endsWith("-bridge.js") && name !== "settings-bridge.js");
+    expect(bridges.length).toBe(9);
+    for (const name of bridges) {
+      const text = readFileSync(join(resources, name), "utf8");
+      expect(text, name).toMatch(/window\.workSpaceIslandHost\("[a-z]+", "ws-[a-z]+-root"\);/);
+      expect(text, name).not.toMatch(/innerHTML = '<div id="ws-/);
+    }
+    expect(readFileSync(join(resources, "settings-bridge.js"), "utf8")).toContain("shellReleaseApp(app);");
   });
 });

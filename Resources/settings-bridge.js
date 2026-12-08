@@ -24,6 +24,7 @@ VIEWS.settings = () => {
   settingsScreen();
   if (!(typeof reactScreen === "function" && reactScreen() && window.workSpaceStripeDesign())) return;
   const app = $("#app");
+  shellReleaseApp(app);
   const root = document.createElement("div");
   root.id = "ws-settings-root";
   root.className = "ws-ds";

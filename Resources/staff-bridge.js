@@ -150,10 +150,7 @@ window.addEventListener("workspace-settings", event => {
 const staffScreen = VIEWS.staff;
 VIEWS.staff = () => {
   if (typeof reactScreen === "function" && reactScreen() && window.workSpaceStripeDesign()) {
-    const app = $("#app");
-    app.dataset.screen = "staff";
-    app.innerHTML = '<div id="ws-staff-root"></div>';
-    window.workSpacePaint?.();
+    window.workSpaceIslandHost("staff", "ws-staff-root");
     return;
   }
   staffScreen();

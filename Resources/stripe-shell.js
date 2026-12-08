@@ -12,6 +12,22 @@ window.workSpaceStripeDesign = window.workSpaceStripeDesign || function () {
   }
 };
 
+/* Classic sections hang their handlers on #app itself (app.onclick = …) and a stripe screen only
+   replaces what is inside. Dropped here, so a classic handler never runs next to an island. */
+function shellReleaseApp(app) {
+  app.onclick = null;
+  app.onchange = null;
+}
+
+/* Puts the root of a stripe screen into #app and lets the React bundle mount it. */
+window.workSpaceIslandHost = (screen, id) => {
+  const app = $("#app");
+  shellReleaseApp(app);
+  app.dataset.screen = screen;
+  app.innerHTML = '<div id="' + id + '"></div>';
+  window.workSpacePaint?.();
+};
+
 const SHELL_DESIGN_KEY = "workspace.designSystem", SHELL_SCHEME_KEY = "workspace.colorScheme";
 const shellDesigns = ["classic", "stripe"], shellSchemes = ["light", "dark"];
 

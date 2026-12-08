@@ -226,10 +226,7 @@ if (!window.workSpaceDesignWatch) {
 const previousCandidatesScreen = VIEWS.cands;
 VIEWS.cands = () => {
   if (typeof reactScreen === "function" && reactScreen() && window.workSpaceStripeDesign()) {
-    const app = $("#app");
-    app.dataset.screen = "cands";
-    app.innerHTML = '<div id="ws-cands-root"></div>';
-    window.workSpacePaint?.();
+    window.workSpaceIslandHost("cands", "ws-cands-root");
     return;
   }
   previousCandidatesScreen();

@@ -108,10 +108,7 @@ window.addEventListener("workspace-settings", event => {
 const sheetsScreen = VIEWS.sheets;
 VIEWS.sheets = () => {
   if (typeof reactScreen === "function" && reactScreen() && window.workSpaceStripeDesign()) {
-    const app = $("#app");
-    app.dataset.screen = "sheets";
-    app.innerHTML = '<div id="ws-sheets-root"></div>';
-    window.workSpacePaint?.();
+    window.workSpaceIslandHost("sheets", "ws-sheets-root");
     return;
   }
   sheetsScreen();

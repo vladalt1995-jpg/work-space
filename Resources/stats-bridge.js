@@ -108,10 +108,7 @@ window.addEventListener("workspace-settings", event => {
 const statsScreen = VIEWS.stats;
 VIEWS.stats = () => {
   if (typeof reactScreen === "function" && reactScreen() && window.workSpaceStripeDesign()) {
-    const app = $("#app");
-    app.dataset.screen = "stats";
-    app.innerHTML = '<div id="ws-stats-root"></div>';
-    window.workSpacePaint?.();
+    window.workSpaceIslandHost("stats", "ws-stats-root");
     return;
   }
   statsScreen();
