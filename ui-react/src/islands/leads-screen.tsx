@@ -26,16 +26,20 @@ function act(action: string, payload: Record<string, unknown> = {}): void {
 
 /**
  * The screen stays mounted across refresh(), so a count changed elsewhere (cloud sync, import)
- * has to reach the field. A field the person is typing in is left alone.
+ * has to reach the field. A field the person is typing in is left alone until they leave it:
+ * a count that arrived meanwhile is shown on blur, so the field never disagrees with the total.
  */
 function CountField({ project }: { project: LeadProject }) {
   const field = useRef<HTMLInputElement>(null);
-  useLayoutEffect(() => {
+  const show = () => {
     const input = field.current;
     const current = String(project.headcount);
-    if (input && document.activeElement !== input && input.value !== current) input.value = current;
+    if (input && input.value !== current) input.value = current;
+  };
+  useLayoutEffect(() => {
+    if (document.activeElement !== field.current) show();
   }, [project.headcount]);
-  return <input ref={field} type="number" min={0} data-lead-count={project.id} defaultValue={project.headcount} onChange={(event) => act("count", { id: project.id, headcount: event.target.value })} />;
+  return <input ref={field} type="number" min={0} data-lead-count={project.id} defaultValue={project.headcount} onChange={(event) => act("count", { id: project.id, headcount: event.target.value })} onBlur={show} />;
 }
 
 export function LeadsScreen() {

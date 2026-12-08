@@ -71,7 +71,9 @@ describe("refresh without rebuilding the island", () => {
     expect(root.querySelector("[data-lead-count='p1']")).toBe(people);
     expect(people.value).toBe("9");
     expect(root.textContent).toContain("Людей в открытых3");
+    // Leaving the field shows the count that arrived meanwhile: the field and the total agree.
     name.focus();
+    expect(people.value).toBe("3");
     projects[0].headcount = 5;
     render();
     await tick();
