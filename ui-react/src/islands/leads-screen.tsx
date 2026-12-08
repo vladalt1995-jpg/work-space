@@ -82,7 +82,7 @@ export function LeadsScreen() {
               {data.projects.length ? data.projects.map((project) => (
                 <tr key={project.id}>
                   <td>{project.name}</td>
-                  <td><input type="number" min={0} data-lead-count={project.id} defaultValue={project.headcount} onChange={(event) => act("count", { id: project.id, headcount: event.target.value })} /></td>
+                  <td><input type="number" min={0} data-lead-count={project.id} value={project.headcount} onChange={(event) => act("count", { id: project.id, headcount: event.target.value })} /></td>
                   <td><input type="checkbox" data-lead-open={project.id} checked={project.open} onChange={(event) => act("open", { id: project.id, open: event.target.checked })} aria-label={`Набор ${project.name}`} /></td>
                   <td>{project.open ? "открыт" : "закрыт"}</td>
                 </tr>
