@@ -220,6 +220,29 @@ describe("performance journal on the page", () => {
     ]);
     vi.unstubAllGlobals();
   });
+
+  it("counts a stall that began after input and ended past the watched moment, then stops", async () => {
+    let queued: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { queued.push(callback); return queued.length; });
+    const tick = (ms: number) => { spend(ms); const run = queued; queued = []; for (const callback of run) callback(now); };
+    const journal = load();
+    await journal.init();
+
+    document.dispatchEvent(new Event("keydown"));
+    for (let count = 0; count < 89; count += 1) tick(16);
+    // 1424 ms after the key: still watched. The next frame comes 300 ms later, past the 1500 ms mark.
+    tick(300);
+    expect(queued.length).toBe(0);
+    // An idle page: no loop, so a later pause is nobody's stall.
+    spend(8000);
+    document.dispatchEvent(new Event("keydown"));
+    tick(16); tick(16);
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(journal.events().filter((event) => event.name.startsWith("frame."))).toEqual([
+      { name: "frame.long", ms: 300 },
+    ]);
+    vi.unstubAllGlobals();
+  });
 });
 
 describe("performance journal in Settings", () => {
