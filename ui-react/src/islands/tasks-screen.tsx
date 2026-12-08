@@ -175,7 +175,8 @@ export function TasksScreen() {
         <Swap viewKey={`${data.filter}:${data.page}`}>
           {data.rows.length ? (
             <RiseList className="ws-task-list">
-              {data.rows.map((row) => <TaskLine key={row.id} row={row} />)}
+              {/* The checkbox is uncontrolled for the document listeners; a changed state gets a new row. */}
+              {data.rows.map((row) => <TaskLine key={row.done ? row.id + ":done" : row.id} row={row} />)}
             </RiseList>
           ) : (
             <div className="ws-task-empty">

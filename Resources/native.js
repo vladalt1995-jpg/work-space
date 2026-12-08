@@ -370,7 +370,7 @@ init = async () => {
     const appearance=S.cfg.desktopAppearance;
     if(['light','graphite','indigo','emerald','amber'].includes(appearance))document.documentElement.dataset.pal=appearance;
     document.body.classList.toggle('compact',!!S.cfg.desktopCompact);drawPal();
-    await nativeBridge('appearance',{palette:curPal()});
+    await nativeBridge('appearance',{palette:chromePalette()});
     // Show a truthful readback summary, never reset/seed an existing vault on parse failure.
     render(true);
     if(migrated){save();if(!await window.nativeFlush())throw new Error('Не удалось сохранить новую структуру. Предыдущая база осталась в автокопии.');}
@@ -453,7 +453,7 @@ VIEWS.cands=()=>{
 countUp = () => {};
 
 const nativeOriginalPalette=setPal;
-setPal=key=>{nativeOriginalPalette(key);if(nativeReady){S.cfg.desktopAppearance=key;save();nativeBridge('appearance',{palette:key}).catch(e=>toast('Не удалось обновить верхнюю панель: '+e.message));}};
+setPal=key=>{nativeOriginalPalette(key);if(nativeReady){S.cfg.desktopAppearance=key;save();nativeBridge('appearance',{palette:chromePalette()}).catch(e=>toast('Не удалось обновить верхнюю панель: '+e.message));}};
 
 
 /* FOT opens all records; a new calendar month must never look like an empty database. */

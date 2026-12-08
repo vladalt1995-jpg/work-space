@@ -6,7 +6,7 @@ assert(!policy.includes("script-src 'unsafe-inline'"));
 const nodes=new Map();const node=selector=>{if(!nodes.has(selector))nodes.set(selector,{textContent:'',innerHTML:'',hidden:false,addEventListener(){},dataset:{},classList:{add(){},remove(){},toggle(){}},querySelector(){return node(selector+' child')}});return nodes.get(selector)};
 let saved='',fail=false,downloads=0,alerts=0,writes=0,writeHook=null,lastMessenger=null;
 const postMessage=async body=>{if(body.action==='save'){if(fail)throw Error('Simulated write failure');writes++;if(writeHook)await writeHook();saved=body.text;return {saved:true}}if(body.action==='download')downloads++;if(body.action==='openMessenger')lastMessenger=body;return {ok:true}};
-const fakeWindow={webkit:{messageHandlers:{platform:{postMessage}}}};
+const fakeWindow={addEventListener(){},webkit:{messageHandlers:{platform:{postMessage}}}};
 const context=vm.createContext({window:fakeWindow,document:{getElementById:id=>node("#"+id),querySelector:node,querySelectorAll:()=>[],addEventListener(){},documentElement:{dataset:{}}},localStorage:{getItem(){return null},setItem(){throw Error('Unexpected browser persistence')}},addEventListener(){},setTimeout,clearTimeout,setInterval:()=>0,Date,console,TextEncoder,TextDecoder,crypto:crypto.webcrypto,atob,btoa,URL,Blob,alert(){alerts++},confirm:()=>false,sourceData:structuredClone(source)});
 // Execute declarations and adapters without starting the native bridge load/render.
 const runtime=scripts.filter(script=>!script.includes('/*work-space-react*/')).map(script=>script.replace(/init\(\);\s*$/,'')).join('\n');vm.runInContext(runtime,context);

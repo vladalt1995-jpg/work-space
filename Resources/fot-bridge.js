@@ -204,10 +204,7 @@ window.addEventListener("workspace-settings", event => {
 const payrollScreen = VIEWS.fot;
 VIEWS.fot = () => {
   if (typeof reactScreen === "function" && reactScreen() && window.workSpaceStripeDesign()) {
-    const app = $("#app");
-    app.dataset.screen = "fot";
-    app.innerHTML = '<div id="ws-fot-root"></div>';
-    window.workSpacePaint?.();
+    window.workSpaceIslandHost("fot", "ws-fot-root");
     return;
   }
   payrollScreen();

@@ -125,4 +125,29 @@ describe("stripe tasks screen", () => {
     classic.remove();
     stripe.remove();
   });
+
+  it("shows the new state of a task when the screen refreshes in place", async () => {
+    const host = window as unknown as Window & { workSpaceTasksSnapshot: () => TasksSnapshot };
+    let done = false;
+    host.workSpaceTasksSnapshot = () => {
+      const snapshot = sample();
+      snapshot.rows[0] = { ...snapshot.rows[0], done, dueChip: done ? "Выполнено" : "Просрочено" };
+      return snapshot;
+    };
+    const root = document.createElement("div");
+    document.body.append(root);
+    await act(async () => { createRoot(root).render(<TasksScreen />); });
+    const box = () => root.querySelector("input[data-taskdone='t1']") as HTMLInputElement;
+    const other = root.querySelector("input[data-taskdone='t2']");
+    expect(box().checked).toBe(false);
+    // Closed from somewhere else (an automatic contract task, another window): no click on this box.
+    done = true;
+    await act(async () => { window.dispatchEvent(new CustomEvent("work-space-screen")); });
+    expect(box().checked).toBe(true);
+    expect(root.querySelector("input[data-taskdone='t2']")).toBe(other);
+    done = false;
+    await act(async () => { window.dispatchEvent(new CustomEvent("work-space-screen")); });
+    expect(box().checked).toBe(false);
+    root.remove();
+  });
 });

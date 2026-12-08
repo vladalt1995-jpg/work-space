@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, chartColor, useSeriesMotion, type ChartConfig } from "../stripe/charts/chart";
 import { RiseItem, RiseList, useCalmMotion } from "../stripe/motion/primitives";
@@ -24,6 +24,24 @@ function act(action: string, payload: Record<string, unknown> = {}): void {
   (window as Host).workSpaceLeadsAct?.(action, payload);
 }
 
+/**
+ * The screen stays mounted across refresh(), so a count changed elsewhere (cloud sync, import)
+ * has to reach the field. A field the person is typing in is left alone until they leave it:
+ * a count that arrived meanwhile is shown on blur, so the field never disagrees with the total.
+ */
+function CountField({ project }: { project: LeadProject }) {
+  const field = useRef<HTMLInputElement>(null);
+  const show = () => {
+    const input = field.current;
+    const current = String(project.headcount);
+    if (input && input.value !== current) input.value = current;
+  };
+  useLayoutEffect(() => {
+    if (document.activeElement !== field.current) show();
+  }, [project.headcount]);
+  return <input ref={field} type="number" min={0} data-lead-count={project.id} defaultValue={project.headcount} onChange={(event) => act("count", { id: project.id, headcount: event.target.value })} onBlur={show} />;
+}
+
 export function LeadsScreen() {
   const calm = useCalmMotion();
   const series = useSeriesMotion();
@@ -42,9 +60,16 @@ export function LeadsScreen() {
           <label>Проект<input id="lead-name" placeholder="Склад" /></label>
           <label>Людей<input id="lead-count" type="number" min={0} defaultValue={1} /></label>
           <button className="ds-primary" type="button" onClick={() => {
-            const name = (document.getElementById("lead-name") as HTMLInputElement | null)?.value || "";
-            const headcount = (document.getElementById("lead-count") as HTMLInputElement | null)?.value || "0";
+            const nameField = document.getElementById("lead-name") as HTMLInputElement | null;
+            const countField = document.getElementById("lead-count") as HTMLInputElement | null;
+            const name = nameField?.value || "";
+            const headcount = countField?.value || "0";
             act("add", { name, headcount });
+            // The screen is no longer rebuilt after an add, so the form is cleared here.
+            if (name.trim() && nameField && countField) {
+              nameField.value = "";
+              countField.value = "1";
+            }
           }}>Открыть набор</button>
         </div>
       </section>
@@ -75,7 +100,7 @@ export function LeadsScreen() {
               {data.projects.length ? data.projects.map((project) => (
                 <tr key={project.id}>
                   <td>{project.name}</td>
-                  <td><input type="number" min={0} data-lead-count={project.id} defaultValue={project.headcount} onChange={(event) => act("count", { id: project.id, headcount: event.target.value })} /></td>
+                  <td><CountField project={project} /></td>
                   <td><input type="checkbox" data-lead-open={project.id} checked={project.open} onChange={(event) => act("open", { id: project.id, open: event.target.checked })} aria-label={`Набор ${project.name}`} /></td>
                   <td>{project.open ? "открыт" : "закрыт"}</td>
                 </tr>

@@ -422,6 +422,7 @@ export function StripeChat({ person, kind }: { person: string; kind: string }) {
               <Actions>
                 {row.linked ? <Button variant="primary" onClick={() => command(row.key, "open")}>Открыть чат</Button> : null}
                 <Button variant="secondary" data-chat-edit={row.key} onClick={() => command(row.key, "edit")}>{row.linked || row.stale ? "Изменить связь" : "Привязать чат"}</Button>
+                {row.linked || row.stale ? <Button variant="ghost" onClick={() => command(row.key, "remove")}>Отвязать</Button> : null}
               </Actions>
             ),
           },

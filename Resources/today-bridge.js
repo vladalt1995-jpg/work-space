@@ -107,10 +107,7 @@ window.workSpaceStripeDesign = window.workSpaceStripeDesign || function () {
 const previousTodayScreen = VIEWS.today;
 VIEWS.today = () => {
   if (typeof reactScreen === "function" && reactScreen() && window.workSpaceStripeDesign()) {
-    const app = $("#app");
-    app.dataset.screen = "today";
-    app.innerHTML = '<div id="ws-today-root"></div>';
-    window.workSpacePaint?.();
+    window.workSpaceIslandHost("today", "ws-today-root", true);
     return;
   }
   previousTodayScreen();

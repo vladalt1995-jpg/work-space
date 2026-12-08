@@ -66,10 +66,7 @@ pageHead = () => {
 const leadsScreen = VIEWS.leads;
 VIEWS.leads = () => {
   if (typeof reactScreen === "function" && reactScreen() && window.workSpaceStripeDesign()) {
-    const app = $("#app");
-    app.dataset.screen = "leads";
-    app.innerHTML = '<div id="ws-leads-root"></div>';
-    window.workSpacePaint?.();
+    window.workSpaceIslandHost("leads", "ws-leads-root", true);
     return;
   }
   leadsScreen();

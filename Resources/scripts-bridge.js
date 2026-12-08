@@ -115,10 +115,7 @@ window.addEventListener("workspace-settings", event => {
 const scriptsScreen = VIEWS.scripts;
 VIEWS.scripts = () => {
   if (typeof reactScreen === "function" && reactScreen() && window.workSpaceStripeDesign()) {
-    const app = $("#app");
-    app.dataset.screen = "scripts";
-    app.innerHTML = '<div id="ws-scripts-root"></div>';
-    window.workSpacePaint?.();
+    window.workSpaceIslandHost("scripts", "ws-scripts-root");
     return;
   }
   scriptsScreen();

@@ -149,7 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let bar = NSStackView();chromeBar=bar
         bar.wantsLayer=true
         bar.orientation = .horizontal; bar.spacing = 12; bar.edgeInsets = NSEdgeInsets(top: 10, left: 20, bottom: 10, right: 20)
-        tabs = ChromeTabs(labels:["Work Space","Telegram","MAX","WhatsApp"])
+        tabs = ChromeTabs(labels:TabShortcut.titles)
         tabs.onSelect={ [weak self] in self?.switchTab() }
         unloadButton=ChromeButton(title:"",symbol:"xmark",target:self,action:#selector(unloadPortal),width:34)
         unloadButton.outlined=true
@@ -178,10 +178,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         chromeLine=NSView();chromeLine.wantsLayer=true
         [bar,container,chromeLine].forEach { $0.translatesAutoresizingMaskIntoConstraints=false;root.addSubview($0) }
         NSLayoutConstraint.activate([bar.leadingAnchor.constraint(equalTo:root.leadingAnchor),bar.trailingAnchor.constraint(equalTo:root.trailingAnchor),bar.topAnchor.constraint(equalTo:root.topAnchor),bar.heightAnchor.constraint(equalToConstant:56),container.topAnchor.constraint(equalTo:bar.bottomAnchor),container.leadingAnchor.constraint(equalTo:root.leadingAnchor),container.trailingAnchor.constraint(equalTo:root.trailingAnchor),container.bottomAnchor.constraint(equalTo:root.bottomAnchor),chromeLine.leadingAnchor.constraint(equalTo:root.leadingAnchor),chromeLine.trailingAnchor.constraint(equalTo:root.trailingAnchor),chromeLine.bottomAnchor.constraint(equalTo:bar.bottomAnchor),chromeLine.heightAnchor.constraint(equalToConstant:1)])
-        applyChrome("light")
+        applyChrome(ShellChoice.chromePalette(UserDefaults.standard.dictionary(forKey:ShellChoice.defaultsKey)) ?? "light")
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "platform")
+        if let script=ShellChoice.startScript(UserDefaults.standard.dictionary(forKey:ShellChoice.defaultsKey)) {
+            config.userContentController.addUserScript(WKUserScript(source:script,injectionTime:.atDocumentStart,forMainFrameOnly:true))
+        }
         workspace = WKWebView(frame: .zero, configuration: config)
         WorkspaceTyping.disableReplacement(on: workspace)
         workspace.navigationDelegate = self; workspace.uiDelegate = self
@@ -228,7 +231,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         edit.addItem(withTitle: "Копировать", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
         edit.addItem(withTitle: "Вставить", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         edit.addItem(withTitle: "Выбрать всё", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let viewItem = NSMenuItem(); menu.addItem(viewItem)
+        let viewMenu = NSMenu(title: "Вид"); viewItem.submenu = viewMenu
+        for (index, title) in TabShortcut.titles.enumerated() {
+            let item = viewMenu.addItem(withTitle: title, action: #selector(selectTabFromMenu(_:)), keyEquivalent: TabShortcut.keyEquivalent(tab: index))
+            item.tag = index
+        }
         NSApp.mainMenu = menu
+    }
+    @objc func selectTabFromMenu(_ sender: NSMenuItem) { selectTab(sender.tag) }
+    /// The same path as a click on the bar, then keyboard focus goes to the page that is shown.
+    func selectTab(_ index: Int) {
+        guard TabShortcut.titles.indices.contains(index), window.attachedSheet == nil else { return }
+        tabs.selectedSegment = index
+        switchTab()
+        window.makeKeyAndOrderFront(nil)
+        let shown: WKWebView? = index == 0 ? workspace : (portals[index] ?? current)
+        if let shown, shown.window === window { window.makeFirstResponder(shown) }
     }
     func pinFull(_ web:WKWebView) {
         if let pins=portalConstraints[web] {NSLayoutConstraint.deactivate(pins)}
@@ -802,8 +821,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             if motion["effect"] as? String != "none" {motion["effect"]="reference"}
             UserDefaults.standard.set(motion,forKey:"workspaceMotion")
             replyHandler(motion,nil)
+        case "designSettings", "designSave":
+            if action == "designSave" {
+                guard let choice=ShellChoice.merged(stored:UserDefaults.standard.dictionary(forKey:ShellChoice.defaultsKey),request:body) else {replyHandler(nil,"Неизвестный интерфейс или тема");return}
+                UserDefaults.standard.set(choice,forKey:ShellChoice.defaultsKey)
+            }
+            replyHandler(ShellChoice.clean(UserDefaults.standard.dictionary(forKey:ShellChoice.defaultsKey)),nil)
         case "appearance":
-            guard let name=body["palette"] as? String,["light","graphite","indigo","emerald","amber"].contains(name) else { replyHandler(nil,"Неизвестное оформление");return }
+            guard let name=body["palette"] as? String,ShellChoice.chromePalettes.contains(name) else { replyHandler(nil,"Неизвестное оформление");return }
             applyChrome(name);replyHandler(["ok":true],nil)
         case "ready": workspaceReady = true; replyHandler(["ok": true], nil)
         case "uiReady":

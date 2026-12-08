@@ -7,6 +7,9 @@ struct ChromePalette {
     static func color(_ hex: UInt32) -> NSColor { NSColor(srgbRed: CGFloat((hex >> 16) & 255)/255, green: CGFloat((hex >> 8) & 255)/255, blue: CGFloat(hex & 255)/255, alpha: 1) }
     static func named(_ name: String) -> Self {
         if name == "light" { return Self(background:color(0xf3f0e9),surface:color(0xfaf7f0),border:color(0xd8d4cd),text:color(0x252c36),muted:color(0x64717e),accent:color(0x527eaf),selection:color(0xe5e7e6),dark:false) }
+        // Stripe shell colours from Resources/glass.css; the selected tab uses the hover accent for contrast.
+        if name == "stripe-light" { return Self(background:color(0xf6f9fc),surface:color(0xffffff),border:color(0xe3e8ee),text:color(0x0a2540),muted:color(0x425466),accent:color(0x5147e5),selection:color(0xeef2f6),dark:false) }
+        if name == "stripe-dark" { return Self(background:color(0x0a1628),surface:color(0x122033),border:color(0x24344a),text:color(0xf6f9fc),muted:color(0xc1c9d2),accent:color(0x918bff),selection:color(0x1c2e48),dark:true) }
         let colors: (UInt32,UInt32)
         switch name {
         case "amber": colors=(0xe6c38b,0x514735)
@@ -87,7 +90,7 @@ final class ChromeTabs: NSStackView {
         let messengerWidth=labels.dropFirst().map {ceil(($0 as NSString).size(withAttributes:[.font:NSFont.systemFont(ofSize:12,weight:.semibold)]).width)+89}.max() ?? 150
         for (index,label) in labels.enumerated() {
             let button=ChromeButton(title:label,symbol:["square.grid.2x2","paperplane","bubble.left.and.bubble.right","phone.bubble"][index],target:self,action:#selector(selectTab(_:)),badge:index != 0,width:index == 0 ? nil : messengerWidth)
-            button.tag=index;button.toolTip=index == 0 ? "Рабочее пространство" : label+" · веб-версия"
+            button.tag=index;button.toolTip=(index == 0 ? "Рабочее пространство" : label+" · веб-версия")+" · "+TabShortcut.hint(tab:index)
             buttons.append(button);addArrangedSubview(button)
         }
         setAccessibilityLabel("Рабочее пространство и мессенджеры");updateSelection()
@@ -97,7 +100,7 @@ final class ChromeTabs: NSStackView {
         let button=buttons[index];button.unread=count;button.unreadStale=stale;button.needsDisplay=true
         let label=unit == "chats" ? "непрочитанных чатов" : unit == "messages" ? "непрочитанных сообщений" : "непрочитано"
         let text=button.title+(index == 1 ? " · папка «Новые» · " : index == 2 ? " · папка «Новые сообщения» · " : " · ")+(count.map {"\($0) \(label)"} ?? "счётчик ещё не получен")+(stale ? " · нет актуального подключения" : "")
-        button.toolTip=text;button.setAccessibilityLabel(text)
+        button.toolTip=text+" · "+TabShortcut.hint(tab:index);button.setAccessibilityLabel(text)
     }
     func apply(_ palette:ChromePalette) { buttons.forEach { $0.palette=palette } }
     private func updateSelection() { for (index,button) in buttons.enumerated() { button.selected=index == selectedSegment } }

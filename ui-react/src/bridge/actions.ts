@@ -16,6 +16,8 @@ export const platformActions = [
   "cloudStateSave",
   "cloudStatus",
   "cloudValidate",
+  "designSave",
+  "designSettings",
   "documentsChooseRoot",
   "documentsFolder",
   "documentsFromFiles",
