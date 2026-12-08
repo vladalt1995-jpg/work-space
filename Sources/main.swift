@@ -433,6 +433,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
                         return
                     }
                     web.customUserAgent = PortalIdentity.whatsAppUserAgent(base: base, safariVersion: PortalIdentity.installedSafariVersion)
+                    self.portalStarted[index] = PerfJournal.now()
                     web.load(URLRequest(url:self.portalDestinations.removeValue(forKey:index) ?? url))
                 }
             } else if index==1 {web.load(URLRequest(url:url))}

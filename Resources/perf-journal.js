@@ -66,12 +66,13 @@ const PerfLog = (() => {
   /* Slow frames are counted only for a moment after input or a redraw; an idle page runs no frame loop. */
   let watchUntil = 0, lastFrame = 0, frameLoop = false;
   function frame(now) {
-    if (!on || document.hidden || now > watchUntil) { frameLoop = false; lastFrame = 0; return; }
+    if (!on || document.hidden) { frameLoop = false; lastFrame = 0; return; }
     if (lastFrame) {
       const gap = now - lastFrame;
       if (gap >= LONG) event("frame.long", gap);
       else if (gap >= SLOW) tally("frame.slow", gap, false);
     }
+    if (now > watchUntil) { frameLoop = false; lastFrame = 0; return; }
     lastFrame = now;
     requestAnimationFrame(frame);
   }
