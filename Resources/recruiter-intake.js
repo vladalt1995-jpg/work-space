@@ -121,6 +121,7 @@ if (typeof VIEWS !== "undefined") VIEWS.leads = () => {
   const box = RecruiterIntake.leadBox(S);
   const rows = box.projects.map(item => `<tr><td>${esc(item.name)}</td><td><input type="number" min="0" data-lead-count="${esc(item.id)}" value="${Number(item.headcount) || 0}"></td><td><input type="checkbox" data-lead-open="${esc(item.id)}" ${item.open ? "checked" : ""}></td><td>${item.open ? "открыт" : "закрыт"}</td></tr>`).join("");
   $("#app").innerHTML = `<div class="card"><h2>Лидогенерация</h2><p class="mu">Открытые проекты и количество людей. Суммы ФОТ здесь не показываются и не меняются.</p><div class="row"><label>Проект<input id="lead-name" placeholder="Склад"></label><label>Людей<input id="lead-count" type="number" min="0" value="1"></label><button class="b" id="lead-add" type="button">Открыть набор</button></div></div><div class="card wrap"><table><tr><th>Проект</th><th>Людей</th><th>Набор</th><th></th></tr>${rows || `<tr><td colspan="4">Открытых проектов пока нет</td></tr>`}</table></div>`;
+  $("#app").dataset.screen = "leads";
   $("#lead-add").onclick = () => {
     const name = $("#lead-name").value.trim();
     if (!name) return;
