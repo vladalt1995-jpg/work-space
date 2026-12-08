@@ -162,13 +162,45 @@ describe("stripe screen host", () => {
     delete page.workSpacePaint;
   });
 
+  it("keeps a mounted root on refresh only when the screen asks for it", () => {
+    load({});
+    document.body.innerHTML = '<div id="app"><header class="phead">old head</header><div id="ws-stats-root" data-react="1"><p>kept</p></div></div>';
+    const app = document.getElementById("app") as HTMLElement;
+    const root = document.getElementById("ws-stats-root") as HTMLElement;
+    const page = window as Window & { workSpaceIslandHost?: (screen: string, id: string, keep?: boolean) => void; workSpacePaint?: () => void };
+    let paints = 0;
+    let events = 0;
+    page.workSpacePaint = () => { paints += 1; };
+    const onScreen = () => { events += 1; };
+    window.addEventListener("work-space-screen", onScreen);
+
+    page.workSpaceIslandHost?.("stats", "ws-stats-root", true);
+    expect(document.getElementById("ws-stats-root")).toBe(root);
+    expect(app.children.length).toBe(1);
+    expect([events, paints]).toEqual([1, 0]);
+
+    // Another screen, a root React has not mounted, or no keep flag: build it again.
+    page.workSpaceIslandHost?.("leads", "ws-leads-root", true);
+    expect(app.innerHTML).toBe('<div id="ws-leads-root"></div>');
+    page.workSpaceIslandHost?.("leads", "ws-leads-root", true);
+    expect([events, paints]).toEqual([1, 2]);
+    (document.getElementById("ws-leads-root") as HTMLElement).dataset.react = "1";
+    const mounted = document.getElementById("ws-leads-root");
+    page.workSpaceIslandHost?.("leads", "ws-leads-root");
+    expect(document.getElementById("ws-leads-root")).not.toBe(mounted);
+    expect([events, paints]).toEqual([1, 3]);
+
+    window.removeEventListener("work-space-screen", onScreen);
+    delete page.workSpacePaint;
+  });
+
   it("is the only way a screen bridge puts its root into #app", () => {
     const resources = join(appRoot, "Resources");
     const bridges = readdirSync(resources).filter((name) => name.endsWith("-bridge.js") && name !== "settings-bridge.js");
     expect(bridges.length).toBe(9);
     for (const name of bridges) {
       const text = readFileSync(join(resources, name), "utf8");
-      expect(text, name).toMatch(/window\.workSpaceIslandHost\("[a-z]+", "ws-[a-z]+-root"\);/);
+      expect(text, name).toMatch(/window\.workSpaceIslandHost\("[a-z]+", "ws-[a-z]+-root"(, true)?\);/);
       expect(text, name).not.toMatch(/innerHTML = '<div id="ws-/);
     }
     expect(readFileSync(join(resources, "settings-bridge.js"), "utf8")).toContain("shellReleaseApp(app);");

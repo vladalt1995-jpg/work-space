@@ -19,11 +19,21 @@ function shellReleaseApp(app) {
   app.onchange = null;
 }
 
-/* Puts the root of a stripe screen into #app and lets the React bundle mount it. */
-window.workSpaceIslandHost = (screen, id) => {
+/* Puts the root of a stripe screen into #app and lets the React bundle mount it.
+   With keep, a root that is already mounted stays: the island re-reads its snapshot on
+   "work-space-screen", so focus, scroll and open blocks survive a refresh(). Only screens
+   that do not rely on a remount to clear a form may ask for it. */
+window.workSpaceIslandHost = (screen, id, keep = false) => {
   const app = $("#app");
   shellReleaseApp(app);
   app.dataset.screen = screen;
+  const root = document.getElementById(id);
+  if (keep && root && root.parentElement === app && root.dataset.react === "1") {
+    // The legacy render() adds a fresh page head right after this call; the previous one goes.
+    for (const node of [...app.children]) if (node !== root) node.remove();
+    window.dispatchEvent(new CustomEvent("work-space-screen"));
+    return;
+  }
   app.innerHTML = '<div id="' + id + '"></div>';
   window.workSpacePaint?.();
 };

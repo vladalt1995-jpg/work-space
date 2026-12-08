@@ -42,9 +42,16 @@ export function LeadsScreen() {
           <label>Проект<input id="lead-name" placeholder="Склад" /></label>
           <label>Людей<input id="lead-count" type="number" min={0} defaultValue={1} /></label>
           <button className="ds-primary" type="button" onClick={() => {
-            const name = (document.getElementById("lead-name") as HTMLInputElement | null)?.value || "";
-            const headcount = (document.getElementById("lead-count") as HTMLInputElement | null)?.value || "0";
+            const nameField = document.getElementById("lead-name") as HTMLInputElement | null;
+            const countField = document.getElementById("lead-count") as HTMLInputElement | null;
+            const name = nameField?.value || "";
+            const headcount = countField?.value || "0";
             act("add", { name, headcount });
+            // The screen is no longer rebuilt after an add, so the form is cleared here.
+            if (name.trim() && nameField && countField) {
+              nameField.value = "";
+              countField.value = "1";
+            }
           }}>Открыть набор</button>
         </div>
       </section>
