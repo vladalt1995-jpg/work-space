@@ -122,7 +122,7 @@ window.addEventListener("workspace-settings", event => {
 const tasksScreen = VIEWS.tasks;
 VIEWS.tasks = () => {
   if (typeof reactScreen === "function" && reactScreen() && window.workSpaceStripeDesign()) {
-    window.workSpaceIslandHost("tasks", "ws-tasks-root");
+    window.workSpaceIslandHost("tasks", "ws-tasks-root", true);
     return;
   }
   tasksScreen();
