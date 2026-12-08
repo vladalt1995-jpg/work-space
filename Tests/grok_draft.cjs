@@ -36,6 +36,12 @@ assert.match(bridge, /localTelegramText/);
 assert.match(bridge, /confirmed:\s*true/);
 assert.match(bridge, /Смена статуса/);
 const status = fs.readFileSync(path.join(root, 'Resources/native.js'), 'utf8');
-assert.match(status, /setStatus = \(c,status\) => \{ const before=c\.status; nativeOriginalStatus\(c,status\); if\(before!==status\)eventFor\(c,'status',before\+' → '\+status\); \}/);
+// The wrapper may grow (stage tasks, history). What must hold: a status change never reaches a messenger.
+const statusStart = status.indexOf('setStatus = (c,status) => {');
+assert.notEqual(statusStart, -1, 'setStatus wrapper not found in native.js');
+const statusBody = status.slice(statusStart, status.indexOf('\n};', statusStart));
+assert.match(statusBody, /nativeOriginalStatus\(c,status\)/);
+assert.match(statusBody, /eventFor\(c,'status',before\+' → '\+c\.status\)/);
+assert.equal(/nativeBridge|openMessenger|telegram/i.test(statusBody), false, 'status change must not call the bridge or a messenger');
 assert.equal(status.includes('telegramConfirmedSend'), false);
 console.log('PASS: local script draft omits phone, INN and payroll, unresolved tokens block the request, and status changes have no Telegram send.');
