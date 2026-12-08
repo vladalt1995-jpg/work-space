@@ -101,3 +101,63 @@ describe("native shell: top bar palettes", () => {
     expect(legacy).not.toContain("{palette:key}");
   });
 });
+
+describe("native shell: performance journal", () => {
+  const shell = swift("main.swift");
+  const journal = swift("PerfJournal.swift");
+  const script = (name: string) => readFileSync(join(appRoot, "scripts", name), "utf8");
+
+  it("keeps the journal in the application folder, bounded, and sends it nowhere", () => {
+    expect(journal).toContain('root.appendingPathComponent("Logs", isDirectory: true)');
+    expect(journal).toContain('static let fileName = "performance.log"');
+    expect(journal).toContain("static let fileLimit = 1_000_000");
+    expect(journal).toContain("attributes: [.posixPermissions: 0o600]");
+    expect(journal).not.toMatch(/URLSession|URLRequest|http/i);
+    expect(shell).toContain("PerfJournal.shared.start(directory: vault.directory, enabled: PerfJournal.storedEnabled(),");
+  });
+
+  it("takes names and numbers only from the page", () => {
+    expect(shell).toContain('replyHandler(["accepted":PerfJournal.shared.ingest(body["events"])],nil)');
+    expect(journal).toContain("guard let fields = row as? [String: Any], let name = PerfJournal.cleanName(fields[\"name\"]) else { continue }");
+    expect(journal).toContain('for key in ["ms", "n", "max"] { if let number = PerfJournal.cleanNumber(fields[key]) { values[key] = number } }');
+    expect(journal).toContain("for byte in name.utf8 where !(isLetter(byte) || byte == 46 || byte == 45) { return nil }");
+  });
+
+  it("times every bridge answer in one place and still answers exactly as before", () => {
+    const start = shell.indexOf("func userContentController(_ controller: WKUserContentController");
+    const head = shell.slice(start, shell.indexOf("switch action {", start));
+    expect(head).toContain("replyHandler original: @escaping (Any?, String?) -> Void");
+    expect(head).toContain('else { original(nil, "Доступ запрещён"); return }');
+    expect(head).toContain("if let name = PerfJournal.bridgeName(action) { PerfJournal.shared.record(name, since: received, slowOnly: true) }");
+    expect(head.match(/original\(value, error\)/g)?.length).toBe(1);
+    expect(journal).toContain('static let waitsForUser: Set<String> = ["updateFile", "filePick", "fileDownload", "documentsChooseRoot", "documentsImport", "download", "cloudLogin", "updateInstall"]');
+  });
+
+  it("records the launch, window switches and messenger loads by fixed names", () => {
+    for (const line of [
+      'PerfJournal.shared.record("app.window", since: launchStarted)',
+      'PerfJournal.shared.record("app.page-loaded",since:started)',
+      'PerfJournal.shared.record("app.base-ready",since:started)',
+      'PerfJournal.shared.record("app.ui-ready",since:started)',
+      'defer { PerfJournal.shared.record("tab." + PerfJournal.tabName(tabs.selectedSegment), since: started) }',
+      'PerfJournal.shared.record("portal."+PerfJournal.tabName(loaded)+".loaded",since:started)',
+    ]) expect(shell).toContain(line);
+    expect(journal).toContain('static let tabNames = ["workspace", "telegram", "max", "whatsapp"]');
+  });
+
+  it("can be switched off, opened from the menu, and is built and tested on the Mac", () => {
+    expect(shell).toContain('if let enabled=body["enabled"] as? Bool {UserDefaults.standard.set(enabled,forKey:PerfJournal.defaultsKey);PerfJournal.shared.setEnabled(enabled)}');
+    expect(shell).toContain('dataMenu.addItem(withTitle: "Показать журнал производительности", action: #selector(showPerformanceJournal), keyEquivalent: "")');
+    expect(shell).toContain("NSWorkspace.shared.activateFileViewerSelecting([file])");
+    expect(script("build.sh")).toContain('"$APP_ROOT/Sources/PerfJournal.swift"');
+    expect(script("test.sh")).toContain('"$APP_ROOT/Sources/PerfJournal.swift" "$APP_ROOT/Tests/PerfJournalTests.swift" -o "$APP_ROOT/build/perf-journal-tests"');
+    expect(script("test.sh")).toContain('\n"$APP_ROOT/build/perf-journal-tests"\n');
+  });
+
+  it("loads the page side before the settings filters are built", () => {
+    const prepare = script("prepare_resources.py");
+    const page = prepare.indexOf("Resources/perf-journal.js");
+    expect(page).toBeGreaterThan(prepare.indexOf("Resources/motion.js"));
+    expect(page).toBeLessThan(prepare.indexOf("Resources/glass-ui.js"));
+  });
+});

@@ -32,6 +32,8 @@ import { applyAttributes } from "./stripe/theme/DesignSystemProvider";
 import { readDesignSync, readSchemeSync } from "./stripe/theme/storage";
 import { StripeChat, StripeCloud, StripeDocumentsCard, StripeDocumentsSettings, StripeScripts, StripeUpdates } from "./stripe/screens";
 
+type PerfWindow = Window & { workSpacePerf?: { mount?: (id: string, ms: number) => void } };
+
 const roots = new Map<HTMLElement, Root>();
 /** Ids of hosts dropped in this task. The same id coming back at once is a redraw, not a new screen. */
 const dropped = new Set<string>();
@@ -54,9 +56,12 @@ function show(node: HTMLElement, element: ReactNode): void {
     roots.set(node, root);
   }
   const scope = { host: node.id, settled: !!node.id && dropped.has(node.id) };
+  const started = performance.now();
   flushSync(() => {
     root.render(<MotionScopeProvider value={scope}>{element}</MotionScopeProvider>);
   });
+  // Performance journal: a root id or an island kind, never anything from the data.
+  (window as PerfWindow).workSpacePerf?.mount?.(node.id || node.dataset.reactIsland || "island", performance.now() - started);
 }
 
 function showScreen(id: string, classic: () => ReactNode, stripe: () => ReactNode): void {
