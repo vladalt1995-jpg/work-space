@@ -420,7 +420,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         // Messenger metadata has a separate, constrained bridge.
         installMessengerObserver(config,index:index)
         let web = WKWebView(frame: container.bounds, configuration: config)
-        portalStarted[index] = PerfJournal.now()
         web.navigationDelegate = self; web.uiDelegate = self
         portals[index] = web; if activate { display(web) } else {attachPortalView(web,foreground:false)}
         if let url = URL(string: portalURLs[index]!) {
@@ -433,10 +432,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
                         return
                     }
                     web.customUserAgent = PortalIdentity.whatsAppUserAgent(base: base, safariVersion: PortalIdentity.installedSafariVersion)
+                    self.portalStarted[index] = PerfJournal.now()
                     web.load(URLRequest(url:self.portalDestinations.removeValue(forKey:index) ?? url))
                 }
-            } else if index==1 {web.load(URLRequest(url:url))}
-            else { web.load(URLRequest(url:portalDestinations.removeValue(forKey:index) ?? url)) }
+            } else {
+                // The clock starts with the request itself, so nothing that finishes before it is taken for the page.
+                portalStarted[index] = PerfJournal.now()
+                if index==1 {web.load(URLRequest(url:url))}
+                else { web.load(URLRequest(url:portalDestinations.removeValue(forKey:index) ?? url)) }
+            }
         }
     }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -500,7 +504,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     @objc func unloadPortal() {
         let index = tabs.selectedSegment
         guard index != 0 else { return }
-        portals[index]?.stopLoading(); portals[index]?.removeFromSuperview(); portals.removeValue(forKey: index); portalDestinations.removeValue(forKey:index)
+        portals[index]?.stopLoading(); portals[index]?.removeFromSuperview(); portals.removeValue(forKey: index); portalDestinations.removeValue(forKey:index); portalStarted.removeValue(forKey:index)
         messengerStates[index]?.unload()
         if let state=messengerStates[index] {tabs.updateUnread(index:index,count:state.count,unit:state.unit,stale:true)}
         tabs.selectedSegment = 0; display(workspace); banner.stringValue = "Вкладка выгружена · уведомления приостановлены"
