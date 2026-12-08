@@ -58,3 +58,16 @@ init = async () => {
   try { shellAdopt(await nativeBridge("designSettings")); } catch (error) { /* keep what the session has */ }
   return shellInit();
 };
+
+/* The native top bar follows the stripe shell; classic keeps its own palette. */
+function chromePalette() {
+  if (!window.workSpaceStripeDesign()) return curPal();
+  return shellStored(SHELL_SCHEME_KEY, shellSchemes) === "dark" ? "stripe-dark" : "stripe-light";
+}
+
+window.addEventListener("workspace-settings", event => {
+  const detail = event.detail || {};
+  if (!shellDesigns.includes(detail.design) && !shellSchemes.includes(detail.scheme)) return;
+  if (typeof nativeReady === "undefined" || !nativeReady) return;
+  try { nativeBridge("appearance", { palette: chromePalette() }).catch(() => {}); } catch (error) { /* no native host */ }
+});

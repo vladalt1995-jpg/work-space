@@ -12,10 +12,12 @@ const appRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const source = readFileSync(join(appRoot, "Resources/stripe-shell.js"), "utf8");
 
 type Call = { action: string; extra: Record<string, unknown> };
-type Shell = { init: () => Promise<string>; calls: Call[]; order: string[] };
+type Shell = { init: () => Promise<string>; chromePalette: () => string; calls: Call[]; order: string[] };
+
+const listeners: EventListener[] = [];
 
 /** Runs the legacy file the way the page does: one script scope with the globals it expects. */
-function load(saved: unknown, options: { fail?: boolean } = {}): Shell {
+function load(saved: unknown, options: { fail?: boolean; palette?: string; ready?: boolean } = {}): Shell {
   const calls: Call[] = [];
   const order: string[] = [];
   const nativeBridge = (action: string, extra: Record<string, unknown> = {}) => {
@@ -25,12 +27,19 @@ function load(saved: unknown, options: { fail?: boolean } = {}): Shell {
     return Promise.resolve(action === "designSettings" ? saved : { ok: true });
   };
   const legacyInit = async () => { order.push("legacy-init"); return "ready"; };
-  const run = new Function("init", "nativeBridge", source + "\nreturn { init };");
-  const { init } = run(legacyInit, nativeBridge) as { init: () => Promise<string> };
-  return { init, calls, order };
+  const run = new Function("init", "nativeBridge", "curPal", "nativeReady", source + "\nreturn { init, chromePalette };");
+  const add = window.addEventListener.bind(window);
+  window.addEventListener = ((type: string, listener: EventListener) => {
+    if (type === "workspace-settings") listeners.push(listener);
+    add(type, listener);
+  }) as typeof window.addEventListener;
+  const { init, chromePalette } = run(legacyInit, nativeBridge, () => options.palette || "graphite", options.ready !== false) as Pick<Shell, "init" | "chromePalette">;
+  window.addEventListener = add;
+  return { init, chromePalette, calls, order };
 }
 
 beforeEach(() => {
+  for (const listener of listeners.splice(0)) window.removeEventListener("workspace-settings", listener);
   localStorage.clear();
   document.body.innerHTML = "";
   delete document.documentElement.dataset.design;
@@ -85,11 +94,46 @@ describe("interface choice across restarts", () => {
     const dark = [...settings.querySelectorAll("[role='tab']")].find((tab) => tab.textContent === "Тёмная") as HTMLButtonElement;
     await act(async () => { dark.click(); });
     await act(async () => { radio("classic").click(); });
-    expect(shell.calls).toEqual([
+    expect(shell.calls.filter((call) => call.action === "designSave")).toEqual([
       { action: "designSave", extra: { design: "stripe" } },
       { action: "designSave", extra: { scheme: "dark" } },
       { action: "designSave", extra: { design: "classic" } },
     ]);
     expect(source).not.toMatch(/S\.cfg|save\(\)/);
+  });
+});
+
+describe("native top bar palette", () => {
+  const announce = (detail: Record<string, string>) => window.dispatchEvent(new CustomEvent("workspace-settings", { detail }));
+  const palettes = (shell: Shell) => shell.calls.filter((call) => call.action === "appearance").map((call) => call.extra.palette);
+
+  it("keeps the classic palette in classic and follows the stripe theme in stripe", () => {
+    const shell = load({}, { palette: "amber" });
+    expect(shell.chromePalette()).toBe("amber");
+    localStorage.setItem(DESIGN_STORAGE_KEY, "stripe");
+    expect(shell.chromePalette()).toBe("stripe-light");
+    localStorage.setItem(SCHEME_STORAGE_KEY, "dark");
+    expect(shell.chromePalette()).toBe("stripe-dark");
+    localStorage.setItem(DESIGN_STORAGE_KEY, "classic");
+    expect(shell.chromePalette()).toBe("amber");
+  });
+
+  it("tells the bar when the interface or the theme changes, and returns the classic palette on the way back", () => {
+    const shell = load({}, { palette: "indigo" });
+    localStorage.setItem(DESIGN_STORAGE_KEY, "stripe");
+    announce({ design: "stripe" });
+    localStorage.setItem(SCHEME_STORAGE_KEY, "dark");
+    announce({ scheme: "dark" });
+    localStorage.setItem(DESIGN_STORAGE_KEY, "classic");
+    announce({ design: "classic" });
+    announce({ other: "x" });
+    expect(palettes(shell)).toEqual(["stripe-light", "stripe-dark", "indigo"]);
+  });
+
+  it("does not call the bar before the base is open", () => {
+    const shell = load({}, { ready: false });
+    localStorage.setItem(DESIGN_STORAGE_KEY, "stripe");
+    announce({ design: "stripe" });
+    expect(palettes(shell)).toEqual([]);
   });
 });

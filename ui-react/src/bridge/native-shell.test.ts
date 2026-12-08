@@ -72,3 +72,32 @@ describe("native shell: interface choice", () => {
     expect(glue).toBeGreaterThan(prepare.indexOf("Resources/native.js"));
   });
 });
+
+describe("native shell: top bar palettes", () => {
+  const shell = swift("main.swift");
+  const rules = swift("PortalIdentity.swift");
+  const chrome = swift("Chrome.swift");
+  const legacy = readFileSync(join(appRoot, "Resources/native.js"), "utf8");
+
+  it("knows the two stripe palettes in Swift and sends the same names from the page", () => {
+    expect(rules).toContain('static let chromePalettes = ["light", "graphite", "indigo", "emerald", "amber", "stripe-light", "stripe-dark"]');
+    expect(chrome).toContain('if name == "stripe-light" {');
+    expect(chrome).toContain('if name == "stripe-dark" {');
+    expect(shell).toContain('body["palette"] as? String,ShellChoice.chromePalettes.contains(name)');
+    const glue = readFileSync(join(appRoot, "Resources/stripe-shell.js"), "utf8");
+    expect(glue).toContain('"stripe-dark" : "stripe-light"');
+  });
+
+  it("leaves the classic palettes as they were", () => {
+    expect(chrome).toContain('if name == "light" { return Self(background:color(0xf3f0e9),surface:color(0xfaf7f0),border:color(0xd8d4cd),text:color(0x252c36),muted:color(0x64717e),accent:color(0x527eaf),selection:color(0xe5e7e6),dark:false) }');
+    expect(chrome).toContain("return Self(background:color(0x302e2c),surface:color(0x3a3836),border:color(0x4b4844),text:color(0xfffaf3),muted:color(0xc3bcb4),accent:color(colors.0),selection:color(colors.1),dark:true)");
+    for (const line of ['case "amber": colors=(0xe6c38b,0x514735)', 'case "emerald": colors=(0x92d8b1,0x35483c)', 'case "indigo": colors=(0xb3a7eb,0x443e52)', "default: colors=(0x8cbdfd,0x3c4652)"]) expect(chrome).toContain(line);
+  });
+
+  it("starts the bar in the saved interface and asks one place for the palette", () => {
+    expect(shell).toContain('applyChrome(ShellChoice.chromePalette(UserDefaults.standard.dictionary(forKey:ShellChoice.defaultsKey)) ?? "light")');
+    expect(legacy.match(/nativeBridge\('appearance',\{palette:chromePalette\(\)\}\)/g)?.length).toBe(2);
+    expect(legacy).not.toContain("{palette:curPal()}");
+    expect(legacy).not.toContain("{palette:key}");
+  });
+});
