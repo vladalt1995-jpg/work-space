@@ -59,7 +59,7 @@ import plistlib,sys
 info = {
  'CFBundleExecutable':'WorkPlatform','CFBundleIdentifier':'local.workplatform.mac.v1',
  'CFBundleName':'Work Space','CFBundleDisplayName':'Work Space',
- 'CFBundlePackageType':'APPL','CFBundleShortVersionString':'1.9.5','CFBundleVersion':'195',
+ 'CFBundlePackageType':'APPL','CFBundleShortVersionString':'1.9.6','CFBundleVersion':'196',
  'CFBundleIconFile':'WorkSpace.icns',
  'LSMinimumSystemVersion':'14.0','NSHighResolutionCapable':True,
  'NSPrincipalClass':'NSApplication',
