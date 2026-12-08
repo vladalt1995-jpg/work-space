@@ -149,7 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let bar = NSStackView();chromeBar=bar
         bar.wantsLayer=true
         bar.orientation = .horizontal; bar.spacing = 12; bar.edgeInsets = NSEdgeInsets(top: 10, left: 20, bottom: 10, right: 20)
-        tabs = ChromeTabs(labels:["Work Space","Telegram","MAX","WhatsApp"])
+        tabs = ChromeTabs(labels:TabShortcut.titles)
         tabs.onSelect={ [weak self] in self?.switchTab() }
         unloadButton=ChromeButton(title:"",symbol:"xmark",target:self,action:#selector(unloadPortal),width:34)
         unloadButton.outlined=true
@@ -228,7 +228,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         edit.addItem(withTitle: "Копировать", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
         edit.addItem(withTitle: "Вставить", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         edit.addItem(withTitle: "Выбрать всё", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let viewItem = NSMenuItem(); menu.addItem(viewItem)
+        let viewMenu = NSMenu(title: "Вид"); viewItem.submenu = viewMenu
+        for (index, title) in TabShortcut.titles.enumerated() {
+            let item = viewMenu.addItem(withTitle: title, action: #selector(selectTabFromMenu(_:)), keyEquivalent: TabShortcut.keyEquivalent(tab: index))
+            item.tag = index
+        }
         NSApp.mainMenu = menu
+    }
+    @objc func selectTabFromMenu(_ sender: NSMenuItem) { selectTab(sender.tag) }
+    /// The same path as a click on the bar, then keyboard focus goes to the page that is shown.
+    func selectTab(_ index: Int) {
+        guard TabShortcut.titles.indices.contains(index), window.attachedSheet == nil else { return }
+        tabs.selectedSegment = index
+        switchTab()
+        window.makeKeyAndOrderFront(nil)
+        let shown: WKWebView? = index == 0 ? workspace : (portals[index] ?? current)
+        if let shown, shown.window === window { window.makeFirstResponder(shown) }
     }
     func pinFull(_ web:WKWebView) {
         if let pins=portalConstraints[web] {NSLayoutConstraint.deactivate(pins)}

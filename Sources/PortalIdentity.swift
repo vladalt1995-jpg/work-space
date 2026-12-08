@@ -53,3 +53,13 @@ enum MessengerSplit {
         return .pair(left)
     }
 }
+
+/// ⌘1…⌘4 follow the tab order on the bar: Work Space, Telegram, MAX, WhatsApp.
+enum TabShortcut {
+    static let titles = ["Work Space", "Telegram", "MAX", "WhatsApp"]
+    static func keyEquivalent(tab: Int) -> String { titles.indices.contains(tab) ? String(tab + 1) : "" }
+    static func hint(tab: Int) -> String {
+        let digit = keyEquivalent(tab: tab)
+        return digit.isEmpty ? "" : "⌘" + digit
+    }
+}
