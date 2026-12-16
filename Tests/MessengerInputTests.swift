@@ -12,7 +12,8 @@ final class InputRunner:NSObject,WKNavigationDelegate {
   web=WKWebView(frame:NSRect(x:0,y:0,width:800,height:600),configuration:config);web.navigationDelegate=self
   if window==nil{window=NSWindow(contentRect:NSRect(x:0,y:0,width:800,height:600),styleMask:[.titled],backing:.buffered,defer:false)}
   window.contentView=web
-  web.loadHTMLString("<footer><div id='editor' class='input-message-input' role='textbox' data-lexical-editor='true' contenteditable='true' style='white-space:pre-wrap'>ab</div></footer><script>window.sends=0;window.trusted=false;document.addEventListener('keydown',e=>{if(e.metaKey&&e.key==='Enter')sends++});document.addEventListener('input',e=>window.trusted=e.isTrusted)</script>",baseURL:URL(string:"https://"+host+"/"))
+  let attributes = service == 0 ? "id='editable-message-text-modal' class='ProseMirror'" : "id='editor' class='input-message-input'"
+  web.loadHTMLString("<footer><div \(attributes) role='textbox' data-lexical-editor='true' contenteditable='true' style='white-space:pre-wrap'>ab</div></footer><script>window.editor=document.querySelector('[contenteditable]');window.sends=0;window.trusted=false;document.addEventListener('keydown',e=>{if(e.metaKey&&e.key==='Enter')sends++});document.addEventListener('input',e=>window.trusted=e.isTrusted)</script>",baseURL:URL(string:"https://"+host+"/"))
  }
  func key(_ text:String,flags:NSEvent.ModifierFlags=[],code:UInt16){
   let event=NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:flags,timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,context:nil,characters:text,charactersIgnoringModifiers:text,isARepeat:false,keyCode:code)!

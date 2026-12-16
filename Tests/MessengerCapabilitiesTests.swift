@@ -9,7 +9,42 @@ final class Runner:NSObject,WKNavigationDelegate {
  var web:WKWebView!
  var promise:MessengerFilePromise?
  let root=FileManager.default.temporaryDirectory.appendingPathComponent("messenger-export-test-"+UUID().uuidString)
+ func checkTelegramNavigation() {
+  typealias Policy = TelegramWebPolicy
+  func route(_ text:String, _ target:Policy.Target, main:Bool=true, trusted:Bool=true,
+             link:Bool=false, download:Bool=false) -> Policy.Action {
+   Policy.action(for:URL(string:text)!,target:target,mainSource:main,trustedSource:trusted,link:link,download:download)
+  }
+  let web="https://web.telegram.org/a/#123", mini="https://mini.example/app"
+  precondition(route(web,.main,trusted:false) == .allow)
+  precondition(route("https://web.telegram.org/k/",.popup) == .allow)
+  precondition(route(web,.main,main:false,trusted:false) == .cancel)
+  precondition(route(mini,.frame) == .allow)
+  precondition(route(mini,.frame,main:false,trusted:false,link:true) == .allow)
+  precondition(route("about:blank",.frame) == .allow)
+  precondition(route("http://mini.example/",.frame) == .cancel)
+  precondition(route("https://t.me/example",.main,link:true) == .external)
+  precondition(route(mini,.popup) == .external)
+  precondition(route(mini,.popup,main:false,trusted:false) == .cancel)
+  precondition(route(mini,.popup,main:false,trusted:false,link:true) == .external)
+  precondition(route(mini,.main,main:false,trusted:false,link:true) == .cancel)
+  precondition(route(mini,.main,main:false,trusted:false) == .cancel)
+  precondition(route(mini,.frame,download:true) == .cancel)
+  precondition(route("blob:https://web.telegram.org/file",.popup) == .download)
+  precondition(route("https://cdn.telegram.org/file",.main,download:true) == .download)
+  precondition(route(mini,.main,main:false,trusted:false,download:true) == .cancel)
+  for bad in ["blob:https://web.telegram.org:8443/id","blob:https://mini.example/id",
+              "https://user@web.telegram.org/a/","file:///tmp/x","tg://resolve?domain=example","javascript:void(0)"] {
+   precondition(route(bad,.main,link:true) == .cancel)
+   precondition(route(bad,.popup,download:true) == .cancel)
+  }
+  precondition(!Policy.trusted(URL(string:"https://web.telegram.org:8443/a/")))
+  precondition(Policy.trustedOrigin(scheme:"https",host:"web.telegram.org",port:0))
+  precondition(!Policy.trustedOrigin(scheme:"https",host:"web.telegram.org",port:8443))
+  precondition(!Policy.trustedOrigin(scheme:"https",host:"mini.example",port:443))
+ }
  func start()throws{
+  if service == 0 { checkTelegramNavigation() }
   for (index,host) in PortalCapabilities.hosts {
    precondition(PortalCapabilities.mediaAllowed(service:index,page:URL(string:"https://"+host),originProtocol:"https",originHost:host,frameProtocol:"https",frameHost:host))
    precondition(!PortalCapabilities.mediaAllowed(service:index,page:URL(string:"https://evil.test"),originProtocol:"https",originHost:host,frameProtocol:"https",frameHost:host))

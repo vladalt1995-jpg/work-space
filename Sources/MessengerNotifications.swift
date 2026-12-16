@@ -31,6 +31,8 @@ extension AppDelegate {
         guard message.frameInfo.isMainFrame,let index=portals.first(where:{$0.value === message.webView})?.key,
               let expected=URL(string:portalURLs[index]!)?.host,message.frameInfo.securityOrigin.protocol == "https",message.frameInfo.securityOrigin.host == expected,
               let data=message.body as? [String:Any],data.count <= 8,Set(data.keys).isSubset(of:["doc","kind","count","unit","source","ready","sequence"]),let doc=data["doc"] as? String,doc.count==36,UUID(uuidString:doc) != nil,let kind=data["kind"] as? String else {return}
+        if index == 1 && !telegramOrigin(message.frameInfo.securityOrigin) { return }
+        let incomingCall = index == 1 && kind == "call"
         var state=messengerStates[index] ?? MessengerState()
         var alert=false
         if kind == "begin" {state.begin(doc)}
@@ -38,20 +40,21 @@ extension AppDelegate {
             let count=data["count"] is NSNull ? nil : data["count"] as? Int
             let grew=state.snapshot(document:doc,count:count,unit:unit,source:source,ready:ready)
             if grew {alert=state.reserveAlert(now:ProcessInfo.processInfo.systemUptime)}
-        } else if kind == "message",let sequence=data["sequence"] as? Int,(1...1000000000).contains(sequence) {
+        } else if kind == "message" || incomingCall,let sequence=data["sequence"] as? Int,(1...1000000000).contains(sequence) {
             alert=state.signal(document:doc,sequence:sequence,now:ProcessInfo.processInfo.systemUptime)
         }
         messengerStates[index]=state
         if state.ready,let web=portals[index],current !== web {web.removeFromSuperview()}
         tabs.updateUnread(index:index,count:state.count,unit:state.unit,stale:state.stale)
-        if alert {notifyMessenger(index)}
+        if alert {notifyMessenger(index, incomingCall: incomingCall)}
     }
-    func notifyMessenger(_ index:Int, test:Bool=false) {
+    func notifyMessenger(_ index:Int, test:Bool=false, incomingCall:Bool=false) {
         guard messengerAlerts,messengerPermission == "granted" else {return}
         if !test && NSApp.isActive && current === portals[index] {return}
         let content=UNMutableNotificationContent()
         content.title=[1:"Telegram",2:"MAX",3:"WhatsApp"][index] ?? "Work Space"
-        content.body=test ? "Проверка уведомлений Work Space." : "Есть новые сообщения. Откройте мессенджер в Work Space."
+        content.body = incomingCall ? "Входящий звонок. Откройте Telegram в Work Space." :
+            (test ? "Проверка уведомлений Work Space." : "Есть новые сообщения. Откройте мессенджер в Work Space.")
         content.userInfo=["workMessenger":index]
         content.sound = NotificationAudio().sound
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier:"work-messenger-\(index)",content:content,trigger:nil)) { error in

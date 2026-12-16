@@ -10,11 +10,24 @@ final class ComposeRunner: NSObject, WKNavigationDelegate {
         config.websiteDataStore = .nonPersistent()
         web = WKWebView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
         web.navigationDelegate = self
-        web.loadHTMLString("<div id='editor' class='input-message-input' contenteditable='true'></div><input id='file' type='file'><button class='send' id='send'>Send</button><script>window.sends=0;document.getElementById('send').addEventListener('click',()=>sends++)</script>", baseURL: URL(string: "https://web.telegram.org/a/")!)
+        web.loadHTMLString("""
+        <div id="MiddleColumn"><div class="Composer is-chat-composer">
+        <div id="editable-message-text" class="ProseMirror" contenteditable="true"></div>
+        <input id="file" type="file"><button class="main-button send" id="send">Send</button>
+        </div></div>
+        <script>
+        window.editor=document.getElementById('editable-message-text');
+        window.workSpaceRouteToken='fixture';window.sends=0;
+        document.getElementById('send').addEventListener('click',()=>sends++);
+        </script>
+        """, baseURL: URL(string: "https://web.telegram.org/a/")!)
     }
     func fail(_ text: String) { fputs("FAIL: \(text)\n", stderr); exit(1) }
     func run(_ arguments: [String: Any], then: @escaping ([String: Any]) -> Void) {
-        web.callAsyncJavaScript(source, arguments: arguments, in: nil, in: .page) { result in
+        var inputs = arguments
+        inputs["destination"] = "https://web.telegram.org/a/"
+        inputs["token"] = "fixture"
+        web.callAsyncJavaScript(source, arguments: inputs, in: nil, in: .page) { result in
             switch result {
             case .success(let raw):
                 guard let value = raw as? [String: Any] else { self.fail("bad result \(String(describing: raw))"); return }

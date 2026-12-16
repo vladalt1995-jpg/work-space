@@ -8,7 +8,7 @@
  let stopped=false,reportTimer=null,readyTimer=null,attempts=0,lastSnapshot='',firstReadyAt=null;
  const post=data=>{try{window.webkit.messageHandlers.messengerEvents.postMessage({doc,...data});}catch{}};
  post({kind:'begin'});
- const signal=()=>{if(enabled&&permission==='granted'&&ready)post({kind:'message',sequence:++sequence});};
+ const signal=(kind='message')=>{if(enabled&&permission==='granted'&&ready)post({kind,sequence:++sequence});};
  // Native permission is authoritative; the adapter never grants itself access.
  class AppNotification extends EventTarget {
   static get permission(){return permission;}
@@ -18,7 +18,9 @@
    super();if(permission!=='granted')throw new DOMException('Enable notifications in Work Space settings','NotAllowedError');
    // These values remain solely in this remote page; native never receives them.
    this.title=String(title||'');this.body=String(options.body||'');this.tag=String(options.tag||'');this.data=options.data;
-   if(!/^call[_:-]/i.test(this.tag))signal();queueMicrotask(()=>this.dispatchEvent(new Event('show')));
+   if(!/^call[_:-]/i.test(this.tag))signal();
+   else if(cfg.service===1&&/^call_/.test(this.tag))signal('call');
+   queueMicrotask(()=>this.dispatchEvent(new Event('show')));
   }
   close(){this.dispatchEvent(new Event('close'));if(typeof this.onclose==='function')this.onclose();}
  }
@@ -36,12 +38,14 @@
  function emit(){
   if(stopped)return;
   const folder=cfg.service===1?TelegramUnread.read(document):cfg.service===2?MAXUnread.read(document):null;
-  const hydrated=folder?folder.count!==null:isReady();
+  // Telegram can issue Notification events even if the account has no
+  // «Новые» folder. Keep the badge unknown rather than using a chat title.
+  const hydrated=folder?folder.count!==null||(cfg.service===1&&isReady()):isReady();
   if(!hydrated)firstReadyAt=null;else if(firstReadyAt===null)firstReadyAt=Date.now();
   ready=hydrated&&Date.now()-firstReadyAt>=3000;let meta=MessengerMetadata.title(document.title,cfg.service),source='title';
   if(folder){
    folderFound=folder.count!==null;
-   meta={count:folder.count,unit:folder.unit};source='folder';ready=ready&&folderFound;
+   meta={count:folder.count,unit:folder.unit};source='folder';
    if(folder.roots.length!==folderRoots.length||folder.roots.some((root,i)=>root!==folderRoots[i])){
     folderObservers.forEach(observer=>observer.disconnect());folderRoots=folder.roots;
     folderObservers=folderRoots.map(root=>{const observer=new MutationObserver(schedule);observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title']});return observer;});

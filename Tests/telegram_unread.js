@@ -7,6 +7,14 @@ assert(TelegramUnread.read(parse(vertical('Новые',5))).count===5,'exact req
 assert(TelegramUnread.read(parse(vertical('Новые',null))).count===0,'missing badge is zero');
 assert(TelegramUnread.read(parse(vertical('Новые группы',5))).count===null,'no partial folder matches');
 assert(TelegramUnread.read(parse('<div id="LeftColumn"><div class="TabList"><div class="Tab"><span class="Tab_inner">Новые<span class="badge">12</span></span></div></div></div>')).count===12,'horizontal folders');
+const horizontal=`<div id="LeftColumn"><div class="ChatFolders"><div class="TabList">
+ <div data-file-hover-open="true">Все<span>20</span></div>
+ <div data-file-hover-open="true"><span>📥</span>Новые<span class="xYz">9</span></div>
+ <div aria-hidden="true"><div data-file-hover-open="true">Новые<span>99</span></div></div>
+</div></div></div>`;
+assert(TelegramUnread.read(parse(horizontal)).count===9,'hashed Web A tabs, ignore duplicate indicator');
+const emojiFolder='<div id="FoldersSidebar"><div class="custom-scroll"><div data-file-hover-open="true"><div>🗂<span>4</span></div><span><div>Новые</div></span></div></div></div>';
+assert(TelegramUnread.read(parse(emojiFolder)).count===4,'Web A sidebar with emoji and no icon class');
 assert(TelegramUnread.read(parse('<div id="LeftColumn">Новые<span class="badge">55</span></div>')).count===null,'chat content is never a folder');
 assert(TelegramUnread.badge('1 234')===1234,'formatted count');assert(TelegramUnread.badge('99+')===null,'unknown counts not guessed');
 document.body.innerHTML='<div style="width:90px"><div><svg width="14" height="14"></svg><span class="minified-counter">8</span><div>Новые</div></div></div>';

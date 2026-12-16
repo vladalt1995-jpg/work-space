@@ -8,7 +8,18 @@ import UniformTypeIdentifiers
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply, WKDownloadDelegate, UNUserNotificationCenterDelegate, NSSplitViewDelegate {
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
         guard let service=portals.first(where:{$0.value === webView})?.key,PortalCapabilities.mediaAllowed(service:service,page:webView.url,originProtocol:origin.protocol,originHost:origin.host,frameProtocol:frame.securityOrigin.protocol,frameHost:frame.securityOrigin.host) else { decisionHandler(.deny); return }
+        if service == 1 {
+            // macOS permission for Work Space isn't consent for this site.
+            guard frame.isMainFrame, current === webView, webView.window?.isKeyWindow == true,
+                  TelegramWebPolicy.trusted(webView.url), telegramOrigin(origin), telegramOrigin(frame.securityOrigin)
+            else { decisionHandler(.deny); return }
+            decisionHandler(.prompt)
+            return
+        }
         decideMessengerMedia(type, decisionHandler)
+    }
+    func telegramOrigin(_ origin: WKSecurityOrigin) -> Bool {
+        TelegramWebPolicy.trustedOrigin(scheme: origin.protocol, host: origin.host, port: origin.port)
     }
     func decideMessengerMedia(_ type: WKMediaCaptureType, _ decisionHandler: @escaping (WKPermissionDecision) -> Void) {
         let kinds: [AVMediaType]
@@ -414,6 +425,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         }
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
+        if index == 1 {
+            config.preferences.javaScriptCanOpenWindowsAutomatically = false
+            config.preferences.isElementFullscreenEnabled = true
+            // Detached portals still need incoming notifications and call timers.
+            config.preferences.inactiveSchedulingPolicy = .none
+        }
         if index == 3 { config.preferences.inactiveSchedulingPolicy = .none }
         if let url=Bundle.main.url(forResource:"messenger-input",withExtension:"js"),let source=try? String(contentsOf:url,encoding:.utf8){config.userContentController.addUserScript(WKUserScript(source:source,injectionTime:.atDocumentStart,forMainFrameOnly:true,in:.defaultClient))}
         // Keep messenger-native dragging; no custom export dialogs.
@@ -471,10 +488,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             failPendingTelegram(destination:destination,message:"Не найден модуль открытия диалога. Сообщение не отправлено.")
             return
         }
-        web.callAsyncJavaScript(script,arguments:["destination":destination.absoluteString,"token":UUID().uuidString],in:nil,in:.defaultClient) { result in
+        let token = UUID().uuidString
+        web.callAsyncJavaScript(script,arguments:["destination":destination.absoluteString,"token":token],in:nil,in:.defaultClient) { result in
             guard self.portals[index]===web else {return}
             if case .success(let raw)=result,let value=raw as? [String:Any],value["opened"] as? Bool==true {
-                self.deliverPendingTelegram(on:web,destination:destination)
+                self.deliverPendingTelegram(on:web,destination:destination,token:token)
                 return
             }
             if case .success(let raw)=result,let value=raw as? [String:Any],value["cancelled"] as? Bool==true {return}
@@ -514,7 +532,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         if current === workspace { flush { success in if success { self.pageStarted = PerfJournal.now(); self.workspace.reload() } } }
         else { current?.reload() }
     }
+    func telegramNavigation(_ action: WKNavigationAction, in web: WKWebView) -> TelegramWebPolicy.Action {
+        guard let url = action.request.url else { return .cancel }
+        let target: TelegramWebPolicy.Target = action.targetFrame.map { $0.isMainFrame ? .main : .frame } ?? .popup
+        let source = action.sourceFrame
+        let trusted = source.isMainFrame && telegramOrigin(source.securityOrigin) && TelegramWebPolicy.trusted(web.url)
+        return TelegramWebPolicy.action(for: url, target: target, mainSource: source.isMainFrame,
+                                        trustedSource: trusted, link: action.navigationType == .linkActivated,
+                                        download: action.shouldPerformDownload)
+    }
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if webView === portals[1] {
+            switch telegramNavigation(action, in: webView) {
+            case .allow: decisionHandler(.allow)
+            case .download: decisionHandler(.download)
+            case .external:
+                if let url = action.request.url { NSWorkspace.shared.open(url) }
+                decisionHandler(.cancel)
+            case .cancel: decisionHandler(.cancel)
+            }
+            return
+        }
         if MessengerDownloadPolicy.shouldDownload(portal:webView !== workspace,pageHost:webView.url?.host,shouldPerformDownload:action.shouldPerformDownload,url:action.request.url) { decisionHandler(.download); return }
         guard let url = action.request.url else { decisionHandler(.cancel); return }
         if webView === workspace {
@@ -534,10 +572,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         let remote=portals.values.contains(where:{$0 === webView}) && frame.securityOrigin.protocol == "https"
         guard local || remote else {completionHandler(nil);return}
         let panel=NSOpenPanel();panel.canChooseDirectories=false;panel.canChooseFiles=true;panel.allowsMultipleSelection=parameters.allowsMultipleSelection
+        if webView === portals[1] {
+            guard current === webView, TelegramWebPolicy.trusted(webView.url),
+                  !frame.securityOrigin.host.isEmpty else { completionHandler(nil); return }
+            panel.message = "Выберите файлы для сайта \(frame.securityOrigin.host)"
+        }
         if local {panel.allowedContentTypes=[.image];panel.message="Выберите изображения для скриптов и библиотеки. До 20 МБ на файл, до 12 фото за один раз."}
         panel.beginSheetModal(for:window){answer in completionHandler(answer == .OK ? panel.urls:nil)}
     }
     func webView(_ webView: WKWebView, createWebViewWith config: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if webView === portals[1] {
+            switch telegramNavigation(action, in: webView) {
+            case .allow: webView.load(action.request)
+            case .external:
+                if let url = action.request.url { NSWorkspace.shared.open(url) }
+            case .download: webView.startDownload(using: action.request) { $0.delegate = self }
+            case .cancel: break
+            }
+            return nil
+        }
         if webView !== workspace && MessengerDownloadPolicy.shouldDownload(portal:true,pageHost:webView.url?.host,shouldPerformDownload:action.shouldPerformDownload,url:action.request.url) {
             webView.startDownload(using:action.request) { download in download.delegate = self }
             return nil
@@ -547,15 +600,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         return nil
     }
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
-        let alert = NSAlert(); alert.messageText = "Work Space"; alert.informativeText = message; alert.beginSheetModal(for: window) { _ in completionHandler() }
+        let alert = NSAlert(); alert.messageText = webView === portals[1] ? "Сайт: \(frame.securityOrigin.host)" : "Work Space"; alert.informativeText = message; alert.beginSheetModal(for: window) { _ in completionHandler() }
     }
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
-        let alert = NSAlert(); alert.messageText = "Подтвердите действие"; alert.informativeText = message; alert.addButton(withTitle: "Продолжить"); alert.addButton(withTitle: "Отмена")
+        let alert = NSAlert(); alert.messageText = webView === portals[1] ? "Подтвердите действие: \(frame.securityOrigin.host)" : "Подтвердите действие"; alert.informativeText = message; alert.addButton(withTitle: "Продолжить"); alert.addButton(withTitle: "Отмена")
         alert.beginSheetModal(for: window) { response in completionHandler(response == .alertFirstButtonReturn) }
     }
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
         let disposition=(response.response as? HTTPURLResponse)?.value(forHTTPHeaderField:"Content-Disposition")
         let save=MessengerDownloadPolicy.saveResponse(portal:webView !== workspace,mimeType:response.response.mimeType,disposition:disposition,canShow:response.canShowMIMEType)
+        if webView === portals[1] {
+            if response.isForMainFrame && !TelegramWebPolicy.trusted(response.response.url) {
+                // Recheck the final origin after server redirects.
+                decisionHandler(.cancel)
+                return
+            }
+            if !response.isForMainFrame {
+                // Render inline content (including PDFs), but don't let an
+                // embedded site initiate an unsolicited native download.
+                let inline = response.canShowMIMEType && disposition?.lowercased().hasPrefix("attachment") != true
+                decisionHandler(inline ? .allow : .cancel)
+                return
+            }
+        }
         decisionHandler(save ? .download : .allow)
     }
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
@@ -611,14 +678,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         pendingTelegramSend = nil
         pending.finish(nil, message)
     }
-    func deliverPendingTelegram(on web: WKWebView, destination: URL) {
+    func deliverPendingTelegram(on web: WKWebView, destination: URL, token: String) {
         guard let pending = pendingTelegramSend, pending.destination.absoluteString == destination.absoluteString else { return }
         guard let source = Bundle.main.url(forResource: "telegram-compose", withExtension: "js"), let script = try? String(contentsOf: source, encoding: .utf8) else {
             pendingTelegramSend = nil
             pending.finish(nil, "Не найден модуль отправки в Telegram. Сообщение не отправлено.")
             return
         }
-        web.callAsyncJavaScript(script, arguments: ["text": pending.text, "photos": pending.photos, "send": true], in: nil, in: .defaultClient) { result in
+        web.callAsyncJavaScript(script, arguments: ["text": pending.text, "photos": pending.photos, "send": true,
+                                                   "destination": destination.absoluteString, "token": token], in: nil, in: .defaultClient) { result in
             guard self.pendingTelegramSend === pending else { return }
             self.pendingTelegramSend = nil
             switch result {
@@ -634,6 +702,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     func telegramComposeFailure(_ value: [String: Any]) -> String {
         switch value["reason"] as? String {
         case "host": return "Открыта не вкладка Telegram. Сообщение не отправлено."
+        case "route": return "Диалог Telegram изменился. Сообщение не отправлено."
+        case "draft": return "В Telegram уже есть другой черновик. Сообщение не отправлено."
         case "composer": return "Текст не встал в поле сообщения Telegram. Сообщение не отправлено."
         case "photo": return "Фото скрипта не прикрепилось. Сообщение не отправлено."
         case "no-send": return "Кнопка отправки Telegram не найдена. Сообщение не отправлено."

@@ -35,6 +35,48 @@ enum PortalCapabilities {
     }
 }
 
+/// Telegram embeds third-party mini apps, games and payment pages. Only frames,
+/// never the portal itself, may navigate to a different HTTPS origin in place.
+enum TelegramWebPolicy {
+    enum Target { case main, frame, popup }
+    enum Action { case allow, external, download, cancel }
+
+    static func trusted(_ url: URL?) -> Bool {
+        guard let url, url.scheme == "https", url.host == PortalCapabilities.hosts[1],
+              url.user == nil, url.password == nil else { return false }
+        return url.port == nil || url.port == 443
+    }
+
+    // WKSecurityOrigin represents an omitted port as zero.
+    static func trustedOrigin(scheme: String, host: String, port: Int) -> Bool {
+        scheme == "https" && host == PortalCapabilities.hosts[1] && (port == 0 || port == 443)
+    }
+
+    static func action(for url: URL, target: Target, mainSource: Bool, trustedSource: Bool,
+                       link: Bool, download: Bool) -> Action {
+        if url.scheme == "blob" {
+            let inner = URL(string: String(url.absoluteString.dropFirst("blob:".count)))
+            return trustedSource && target != .frame && trusted(inner) ? .download : .cancel
+        }
+        if url.absoluteString == "about:blank" && target == .frame && !download { return .allow }
+        guard let host = url.host, !host.isEmpty, url.user == nil, url.password == nil,
+              url.scheme == "https" || url.scheme == "http" else { return .cancel }
+        if download {
+            return trustedSource && target != .frame && url.scheme == "https" ? .download : .cancel
+        }
+        if target == .frame { return url.scheme == "https" ? .allow : .cancel }
+        if trusted(url) {
+            // Initial loads have an opaque source. A mini app must not replace
+            // the portal via target=_top or a same-site window.open().
+            return mainSource && (target == .main || trustedSource) ? .allow : .cancel
+        }
+        if host == PortalCapabilities.hosts[1] { return .cancel }
+        // JS popups are gesture-gated in WKPreferences. No custom URL schemes.
+        if target == .popup { return link || trustedSource ? .external : .cancel }
+        return link && trustedSource ? .external : .cancel
+    }
+}
+
 /// Telegram is pane 1 and MAX is pane 2. Workspace (0) and WhatsApp (3) stay single-view.
 enum MessengerSplit {
     static let minimumPane:CGFloat=400

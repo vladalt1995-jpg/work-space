@@ -9,6 +9,7 @@ function harness(options) {
     text: options.stuck || '',
     get innerText() { return options.stuck || this.text; },
     set textContent(value) { if (!options.stuck) this.text = value; },
+    closest() { return options.readonly ? {} : null; },
     focus() {},
     dispatchEvent() {}
   };
@@ -25,8 +26,8 @@ function harness(options) {
     },
     querySelector(selector) {
       if (selector.includes('contenteditable') || selector.includes('editable-message-text')) return options.editor === false ? null : editor;
-      if (selector.includes('file')) return input;
-      if (selector.includes('send') || selector.includes('Отправить')) return button;
+      if (selector === '#MiddleColumn .Composer.is-chat-composer input[type="file"]') return input;
+      if (selector.includes('button.main-button.send') && (!options.delay || clock)) return button;
       return null;
     }
   };
@@ -34,10 +35,16 @@ function harness(options) {
     constructor() { const files = []; this.files = files; this.items = {add(file) { files.push(file); }}; }
   }
   const context = vm.createContext({
-    location: {hostname: options.host || 'web.telegram.org'},
+    location: new URL(`https://${options.host || 'web.telegram.org'}/a/#123`),
+    destination: 'https://web.telegram.org/a/#123', token: 'first', workSpaceRouteToken: 'first',
     document, window: {getSelection() { return {removeAllRanges() {}, addRange() {}}; }},
     text: options.text, photos: options.photos || [], send: options.send,
-    Date: {now: () => clock}, setTimeout(fn) { clock += 200; fn(); },
+    Date: {now: () => clock}, setTimeout(fn) {
+      clock += 200;
+      if (options.switchChat) context.location.hash = '#456';
+      if (options.cancel) context.workSpaceRouteToken = 'second';
+      fn();
+    },
     DataTransfer, File: class { constructor(_bits, name, opts) { this.name = name; this.type = opts.type; } },
     Uint8Array, atob: value => Buffer.from(value, 'base64').toString('binary'),
     InputEvent: class { constructor(type, init) { this.type = type; Object.assign(this, init); } },
@@ -64,8 +71,16 @@ function harness(options) {
   assert.equal(page.clicks.count, 0);
   page = harness({text: 'Здравствуйте', send: true, stuck: 'чужой текст'});
   result = await page.run();
-  assert.equal(result.reason, 'composer');
+  assert.equal(result.reason, 'draft');
   assert.equal(page.clicks.count, 0);
+  for (const opts of [{switchChat:true}, {cancel:true}, {readonly:true}]) {
+    page = harness({text:'Тест', send:true, delay:true, ...opts});
+    assert.equal((await page.run()).reason, opts.readonly ? 'composer' : 'route');
+    assert.equal(page.clicks.count, 0);
+  }
+  page = harness({text:'Тест', send:true, delay:true});
+  assert.equal((await page.run()).sent, true);
+  assert.equal(page.clicks.count, 1);
   page = harness({text: 'Здравствуйте', send: true, photos: [{name: 'pass.png', mime: 'image/png', base64: png}]});
   result = await page.run();
   assert.equal(result.sent, true);

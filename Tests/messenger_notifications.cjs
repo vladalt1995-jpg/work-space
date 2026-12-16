@@ -29,4 +29,27 @@ handlers.add({isNewMsg:true,id:{fromMe:false},type:'chat'});assert.equal(posts.a
 unread=9;handlers['change:unreadCount add remove reset']();while(timers.length)timers.shift()();assert.equal(posts.at(-1).count,9);
 assert(!JSON.stringify(posts).includes('private'));assert(posts.every(x=>Object.keys(x).every(k=>['doc','kind','count','unit','source','ready','sequence'].includes(k))));
 vm.runInContext('__workSpaceMessenger.setOptions({permission:"granted",enabled:false})',ctx);const beforeMuted=posts.length;vm.runInContext('new Notification("test")',ctx);assert.equal(posts.length,beforeMuted);
+// Web A can signal an incoming call/message even without a «Новые» folder.
+const tgPosts=[];
+const tg=vm.createContext({
+ ...ctx,workSpaceMessengerConfig:{service:1,enabled:true,permission:'default'},
+ TelegramUnread:{read:()=>({roots:[],count:null,unit:'chats'})},
+ document:{...ctx.document,title:'(7) private title',getElementById:id=>id==='LeftColumn'?{}:null},
+ webkit:{messageHandlers:{messengerEvents:{postMessage:data=>tgPosts.push(data)}}},
+ __workSpaceMessenger:undefined,ServiceWorkerRegistration:class{}
+});
+tg.window=tg;
+vm.runInContext(metadata+'\n'+observer,tg);
+assert.equal(tgPosts.at(-1).ready,false);
+now+=4000;
+vm.runInContext('__workSpaceMessenger.setOptions({permission:"default",enabled:true})',tg);
+assert.equal(tgPosts.at(-1).ready,true);
+assert.equal(tgPosts.at(-1).count,null);
+assert.throws(()=>vm.runInContext('new Notification("private",{tag:"call_private"})',tg));
+vm.runInContext('__workSpaceMessenger.setOptions({permission:"granted",enabled:true});new Notification("private",{tag:"call_private"});new Notification("private")',tg);
+assert.deepEqual(tgPosts.slice(-2).map(e=>e.kind),['call','message']);
+assert(!JSON.stringify(tgPosts).includes('private'));
+const beforeCall=tgPosts.length;
+vm.runInContext('__workSpaceMessenger.setOptions({permission:"granted",enabled:false});new Notification("private",{tag:"call_private"})',tg);
+assert.equal(tgPosts.length,beforeCall);
 console.log('PASS: service title counts, WA unread totals, own/history/system message filters, truthful permission, opt-out, content-free bridge, event-driven unread updates');
